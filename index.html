@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>iGaming Catalogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080E1A;
+  --bg2:#0D1626;
+  --surface:#111827;
+  --surface2:#16202F;
+  --border:#1E2D42;
+  --border2:#162236;
+  --text:#E8EDF5;
+  --text2:#94A3B8;
+  --text3:#4A6080;
+  --accent:#2D7CF6;
+  --accent2:#1A5FD0;
+  --green:#0EA472;
+  --red:#E5404A;
+  --amber:#D4831A;
+  --purple:#7C52D9;
+  --cyan:#0DA8C4;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --r:6px;
+  --trans:all .15s ease;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+button,input,select,textarea{font-family:var(--sans);outline:none;box-sizing:border-box}
+button{cursor:pointer;border:none}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── Top stripe ── */
+.stripe{height:2px;background:linear-gradient(90deg,#2D7CF6 0%,#0EA472 30%,#7C52D9 60%,#D4831A 80%,#2D7CF6 100%);background-size:300% 100%;animation:stripe 6s linear infinite}
+@keyframes stripe{0%{background-position:0%}100%{background-position:300%}}
+
+/* ── Topbar ── */
+.topbar{background:rgba(8,14,26,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar-inner{max-width:1700px;margin:0 auto;padding:0 24px;height:52px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-icon{width:28px;height:28px;background:var(--accent);border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500;color:#fff;letter-spacing:-.5px}
+.brand-name{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-.2px}
+.brand-tag{font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:-2px}
+.divider{width:1px;height:22px;background:var(--border);flex-shrink:0}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:12px;padding:6px 12px 6px 32px;transition:var(--trans)}
+.search-box input:focus{border-color:var(--accent);background:var(--surface2)}
+.search-box input::placeholder{color:var(--text3)}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:12px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.user-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 10px 4px 6px;font-size:11px;color:var(--text2)}
+.user-avatar{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.status-dot.live{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── Setup overlay ── */
+.setup-overlay{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:40px;max-width:480px;width:100%;text-align:center}
+.setup-icon{font-size:40px;margin-bottom:16px}
+.setup-title{font-size:20px;font-weight:700;margin-bottom:6px;letter-spacing:-.3px}
+.setup-sub{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:28px;max-width:360px;margin-left:auto;margin-right:auto}
+.setup-field{margin-bottom:12px;text-align:left}
+.setup-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;display:block}
+.setup-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:12px;padding:9px 12px;transition:var(--trans)}
+.setup-input:focus{border-color:var(--accent)}
+.setup-hint{font-size:10px;color:var(--text3);margin-top:3px}
+.setup-error{background:#450a0a;border:1px solid #7f1d1d;border-radius:var(--r);padding:8px 12px;font-size:11px;color:#fca5a5;margin-bottom:12px;display:none}
+
+/* ── Main layout ── */
+.main{max-width:1700px;margin:0 auto;padding:20px 24px}
+
+/* ── Stats row ── */
+.stats{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;min-width:88px;transition:var(--trans)}
+.stat:hover{border-color:var(--border2)}
+.stat-v{font-family:var(--mono);font-size:22px;font-weight:500;line-height:1;letter-spacing:-.5px}
+.stat-l{font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+
+/* ── Filter bar ── */
+.filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:14px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
+.fsel{background:var(--bg2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:11px;padding:5px 8px;min-width:120px;cursor:pointer;transition:var(--trans)}
+.fsel:focus{border-color:var(--accent)}
+.filter-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.ftag{display:flex;align-items:center;gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 8px 2px 9px;font-size:10px;color:var(--text2)}
+.ftag-x{background:none;border:none;color:var(--text3);font-size:11px;padding:0 0 0 2px;cursor:pointer;line-height:1}
+.ftag-x:hover{color:var(--text)}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.tl-left{display:flex;align-items:center;gap:8px}
+.tl-right{display:flex;align-items:center;gap:6px}
+.rc{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.rc b{color:var(--text2)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;border-radius:var(--r);padding:6px 12px;font-size:11px;font-weight:500;transition:var(--trans);cursor:pointer;border:none;white-space:nowrap;font-family:var(--sans)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#0a8a5e}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#c0353e}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-ghost:hover{color:var(--text);border-color:var(--text3)}
+.btn-sm{padding:4px 9px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.icon-btn{background:transparent;border:1px solid transparent;border-radius:4px;color:var(--text3);padding:3px 5px;font-size:12px;transition:var(--trans);line-height:1}
+.icon-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+
+/* ══════════════════════════════════════════
+   INLINE EDITING TABLE
+══════════════════════════════════════════ */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.tscroll{overflow-x:auto}
+
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+thead{position:sticky;top:52px;z-index:10}
+thead tr{background:#080e1a}
+
+th{
+  padding:7px 10px;text-align:left;
+  font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--text3);white-space:nowrap;
+  border-bottom:1px solid var(--border);border-right:1px solid var(--border2);
+  cursor:pointer;user-select:none;position:relative;
+}
+th:last-child{border-right:none;cursor:default}
+th:hover:not(:last-child){color:var(--text2)}
+th.sort-asc::after{content:' ↑';color:var(--accent)}
+th.sort-desc::after{content:' ↓';color:var(--accent)}
+
+/* Column widths */
+.col-id{width:90px}
+.col-name{width:180px}
+.col-type{width:90px}
+.col-model{width:130px}
+.col-status{width:110px}
+.col-reg{width:110px}
+.col-lic{width:150px}
+.col-stage{width:130px}
+.col-ask{width:110px}
+.col-est{width:80px}
+.col-markets{width:160px}
+.col-fin{width:200px}
+.col-ask-sum{width:200px}
+.col-actions{width:70px}
+
+tbody tr{border-bottom:1px solid var(--border2);transition:background .08s}
+tbody tr:hover{background:rgba(45,124,246,0.04)}
+tbody tr:last-child{border-bottom:none}
+tbody tr.adding{background:rgba(14,164,114,0.06)!important;border-bottom:1px solid var(--green)}
+
+/* ── TD base ── */
+td{
+  padding:0;vertical-align:middle;
+  border-right:1px solid var(--border2);
+  max-width:0;overflow:hidden;
+  position:relative;
+}
+td:last-child{border-right:none}
+
+/* Cell display layer */
+.cell-display{
+  padding:7px 10px;
+  min-height:34px;
+  display:flex;align-items:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:text;
+  border-radius:0;
+  transition:background .1s;
+  line-height:1.4;
+}
+.cell-display:hover{background:rgba(45,124,246,0.08)}
+td.editing .cell-display{display:none}
+td.readonly .cell-display{cursor:default}
+td.readonly .cell-display:hover{background:transparent}
+
+/* Cell edit layer */
+.cell-editor{display:none;padding:2px}
+td.editing .cell-editor{display:flex;align-items:stretch}
+
+.cell-input,.cell-select,.cell-textarea{
+  width:100%;
+  background:rgba(45,124,246,0.08);
+  border:1px solid var(--accent);
+  border-radius:3px;
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:12px;
+  padding:5px 8px;
+  outline:none;
+  line-height:1.4;
+  resize:none;
+  min-height:30px;
+}
+.cell-textarea{min-height:60px;height:auto}
+
+/* Saving flash */
+td.saving .cell-display{animation:savingFlash .6s ease}
+@keyframes savingFlash{0%,100%{background:transparent}50%{background:rgba(14,164,114,0.15)}}
+
+/* Error flash */
+td.save-error .cell-display{animation:errFlash .6s ease}
+@keyframes errFlash{0%,100%{background:transparent}50%{background:rgba(229,64,74,0.2)}}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;border-radius:3px;padding:2px 6px;font-size:9px;font-weight:600;white-space:nowrap;line-height:1.4;font-family:var(--mono);letter-spacing:.3px}
+.bb2c{background:#1a3a5c;color:#60a5fa}
+.bb2b{background:#063b2c;color:#34d399}
+.bboth{background:#2d1f5e;color:#c4b5fd}
+.bloc{background:#3d1f08;color:#fb923c}
+.bglb{background:#1a3a5c;color:#93c5fd}
+.bbey{background:#1a2234;color:#64748b}
+.beq{background:#1a3a5c;color:#60a5fa}
+.bacq{background:#3d0a0c;color:#fca5a5}
+.blon{background:#1a1714;color:#a8a29e}
+.bpar{background:#063b2c;color:#6ee7b7}
+.brev{background:#063b2c;color:#6ee7b7}
+.bpro{background:#0d3d21;color:#4ade80}
+.bpre{background:#1a2234;color:#64748b}
+.blic{background:#1a2234;color:#94a3b8}
+.bunk{background:#1a2234;color:#475569}
+
+/* ── Actions column ── */
+.row-actions{display:flex;gap:3px;padding:0 6px;justify-content:center}
+
+/* ── NEW ROW INPUT ROW ── */
+.new-row-form{display:none}
+.new-row-form.active{display:table-row}
+.new-row-form td{background:rgba(14,164,114,0.05);border-bottom:2px solid var(--green)}
+.new-row-form .cell-input,.new-row-form .cell-select{
+  background:rgba(14,164,114,0.08);
+  border-color:var(--green);
+}
+.new-row-form .cell-display{display:none}
+.new-row-form .cell-editor{display:flex}
+
+/* ── Delete confirm ── */
+.confirm-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.confirm-bg.open{display:flex}
+.confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px 32px;max-width:360px;width:calc(100% - 32px);text-align:center;animation:pop .15s ease}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+
+/* ── Detail side panel ── */
+.panel-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;backdrop-filter:blur(2px)}
+.panel-bg.open{display:block}
+.side-panel{position:fixed;right:0;top:0;bottom:0;width:min(640px,100vw);background:var(--surface);border-left:1px solid var(--border);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease}
+.side-panel.open{transform:translateX(0)}
+.sp-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--surface)}
+.sp-body{flex:1;overflow-y:auto;padding:18px 20px}
+.sp-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:6px;background:var(--surface)}
+.sp-section{margin-bottom:18px}
+.sp-sec-title{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border2)}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sp-field{background:var(--bg2);border-radius:5px;padding:8px 10px;border:1px solid var(--border2)}
+.sp-field.full{grid-column:1/-1}
+.sp-field-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.sp-field-val{font-size:12px;color:var(--text);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.sp-field-empty{font-size:11px;color:var(--text3);font-style:italic}
+
+/* ── Loading / toast ── */
+.loading-bg{position:fixed;inset:0;background:rgba(8,14,26,.75);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;backdrop-filter:blur(2px)}
+.loading-bg.open{display:flex}
+.spin{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{font-size:12px;color:var(--text2);font-family:var(--mono)}
+
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 13px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .18s ease;pointer-events:auto;font-family:var(--mono)}
+.toast.success{border-left:2px solid var(--green)}
+.toast.error{border-left:2px solid var(--red)}
+.toast.info{border-left:2px solid var(--accent)}
+.toast.out{animation:tout .18s ease forwards}
+@keyframes tin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tout{to{opacity:0;transform:translateX(12px)}}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:60px 20px;color:var(--text3);font-family:var(--mono)}
+.empty-big{font-size:36px;margin-bottom:10px}
+
+@media(max-width:900px){
+  .main{padding:12px}
+  .topbar-inner{padding:0 12px}
+  .col-model,.col-markets,.col-fin,.col-ask-sum{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="stripe"></div>
+
+<!-- ── Setup overlay ── -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-card">
+    <div class="setup-icon">🔗</div>
+    <div class="setup-title">Connect to your Google Sheet</div>
+    <div class="setup-sub">Paste your Apps Script Web App URL below. You'll be authenticated via your Google account — no shared password needed.</div>
+    <div class="setup-error" id="setupError"></div>
+    <div class="setup-field">
+      <label class="setup-label">Apps Script Web App URL</label>
+      <input class="setup-input" id="setupUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"/>
+      <div class="setup-hint">Deploy Code.gs as a Web App → copy the /exec URL</div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="connect()">Connect with Google →</button>
+    <div style="margin-top:12px;font-size:10px;color:var(--text3)">Your identity is verified automatically via Google OAuth — no token required</div>
+  </div>
+</div>
+
+<!-- ── Topbar ── -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">iG</div>
+      <div>
+        <div class="brand-name">iGaming Catalogue</div>
+        <div class="brand-tag">Google Sheets</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="search-box">
+      <span class="search-ico">⌕</span>
+      <input type="text" id="search" placeholder="Search name, market, feature, description…" autocomplete="off"/>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" id="userChip" style="display:none">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <span id="userEmail">—</span>
+      </div>
+      <span class="status-dot" id="statusDot"></span>
+      <button class="btn btn-ghost btn-sm" onclick="showSetup()" title="Change connection">⚙</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div class="main" id="mainApp" style="display:none">
+
+  <!-- Stats -->
+  <div class="stats" id="statsRow">
+    <div class="stat"><div class="stat-v" id="sTotal" style="color:var(--accent)">—</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-v" id="sB2B" style="color:var(--green)">—</div><div class="stat-l">B2B</div></div>
+    <div class="stat"><div class="stat-v" id="sB2C" style="color:#60a5fa">—</div><div class="stat-l">B2C</div></div>
+    <div class="stat"><div class="stat-v" id="sBoth" style="color:var(--purple)">—</div><div class="stat-l">Both</div></div>
+    <div class="stat"><div class="stat-v" id="sProfit" style="color:#4ade80">—</div><div class="stat-l">Profitable</div></div>
+    <div class="stat"><div class="stat-v" id="sAcq" style="color:var(--amber)">—</div><div class="stat-l">Acquisitions</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <div class="filter-row">
+      <div class="fg"><div class="fl">Type</div>
+        <select class="fsel" id="fType"><option value="">All</option><option>B2B</option><option>B2C</option><option>Both</option></select>
+      </div>
+      <div class="fg"><div class="fl">Model</div>
+        <select class="fsel" id="fModel"><option value="">All</option><option>Operator</option><option>Platform Provider</option><option>Game Studio</option><option>Affiliate</option><option>SaaS / Other</option><option>Lottery</option><option>Crypto Operator</option></select>
+      </div>
+      <div class="fg"><div class="fl">Regulation</div>
+        <select class="fsel" id="fReg"><option value="">All</option><option>Locally regulated</option><option>Globally regulated</option><option>Beyond regulation</option></select>
+      </div>
+      <div class="fg"><div class="fl">Ask Type</div>
+        <select class="fsel" id="fAsk"><option value="">All</option><option>Equity</option><option>Acquisition</option><option>Loan</option><option>Partnership</option></select>
+      </div>
+      <div class="fg"><div class="fl">Stage</div>
+        <select class="fsel" id="fRev"><option value="">All</option><option>Profitable</option><option>Revenue Generating</option><option>Pre-revenue</option></select>
+      </div>
+      <div class="fg"><div class="fl">Licence</div>
+        <select class="fsel" id="fLic"><option value="">All</option><option>MGA</option><option>UKGC</option><option>Curacao</option><option>Anjouan</option><option>GGC</option><option>AGCO</option><option>GlüStV</option></select>
+      </div>
+      <div class="fg" style="justify-content:flex-end;margin-left:auto">
+        <div class="fl">&nbsp;</div>
+        <button class="btn btn-ghost btn-sm" id="btnReset">✕ Reset</button>
+      </div>
+    </div>
+    <div class="filter-tags" id="filterTags"></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="tl-left">
+      <div class="rc"><b id="rc">0</b> records</div>
+      <button class="btn btn-success btn-sm" id="btnAdd" onclick="startAdd()">+ Add Row</button>
+      <button class="btn btn-ghost btn-sm" onclick="loadData()" title="Reload from Sheets">↺</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+    <div class="tl-right">
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono)">Click any cell to edit · Tab/Enter to save · Esc to cancel</div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="tscroll">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th class="col-id" onclick="setSort('id')">ID</th>
+            <th class="col-name" onclick="setSort('name')">Name</th>
+            <th class="col-type" onclick="setSort('typeNorm')">Type</th>
+            <th class="col-model" onclick="setSort('bizModel')">Model</th>
+            <th class="col-status" onclick="setSort('status')">Status</th>
+            <th class="col-reg" onclick="setSort('regCategory')">Regulation</th>
+            <th class="col-lic">Licences</th>
+            <th class="col-stage" onclick="setSort('revStage')">Rev Stage</th>
+            <th class="col-ask" onclick="setSort('askType')">Ask</th>
+            <th class="col-est" onclick="setSort('established')">Est.</th>
+            <th class="col-markets" onclick="setSort('markets')">Markets</th>
+            <th class="col-fin">Finance</th>
+            <th class="col-ask-sum">The Ask</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- new row (hidden until +Add Row) -->
+          <tr class="new-row-form" id="newRowTr">
+            <td><div class="cell-editor"><input class="cell-input" id="nr_id" placeholder="#CE0066" tabindex="1"/></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_name" placeholder="Company name" tabindex="2"/></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_typeNorm" tabindex="3"><option value="">—</option><option>B2B</option><option>B2C</option><option>Both</option></select></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_bizModel" tabindex="4"><option value="">—</option><option>Operator</option><option>Platform Provider</option><option>Game Studio</option><option>Affiliate</option><option>SaaS / Other</option></select></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_status" tabindex="5"><option value="">—</option><option>Pre-launch</option><option>MVP</option><option>Launched</option><option>Operational</option><option>Full Sale</option></select></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_regCategory" tabindex="6"><option value="">—</option><option>Locally regulated</option><option>Globally regulated</option><option>Beyond regulation</option></select></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_licenceCodes" placeholder="MGA, UKGC…" tabindex="7"/></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_revStage" tabindex="8"><option value="">—</option><option>Pre-revenue</option><option>Revenue Generating</option><option>Profitable</option></select></div></td>
+            <td><div class="cell-editor"><select class="cell-select" id="nr_askType" tabindex="9"><option value="">—</option><option>Equity</option><option>Acquisition</option><option>Loan</option><option>Partnership</option></select></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_established" placeholder="2022" tabindex="10"/></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_markets" placeholder="EU, LATAM…" tabindex="11"/></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_finance" placeholder="Revenue / GGR…" tabindex="12"/></div></td>
+            <td><div class="cell-editor"><input class="cell-input" id="nr_ask" placeholder="Amount / structure…" tabindex="13"/></div></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-success btn-sm" onclick="commitAdd()" title="Save (Enter)">✓</button>
+                <button class="icon-btn" onclick="cancelAdd()" title="Cancel (Esc)">✕</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div id="emptyState" class="empty" style="display:none"><div class="empty-big">⊘</div><div>No records match</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail panel ── -->
+<div class="panel-bg" id="panelBg" onclick="closePanel()"></div>
+<div class="side-panel" id="sidePanel">
+  <div class="sp-hdr">
+    <div style="flex:1">
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:3px" id="spId"></div>
+      <div style="font-size:16px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px" id="spTitle"></div>
+      <div id="spBadges" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    </div>
+    <button class="icon-btn" onclick="closePanel()" style="font-size:14px">✕</button>
+  </div>
+  <div class="sp-body" id="spBody"></div>
+  <div class="sp-foot">
+    <button class="btn btn-ghost btn-sm" onclick="closePanel()">Close</button>
+    <a id="spLink" href="#" target="_blank" class="btn btn-primary btn-sm" style="display:none">View Listing ↗</a>
+  </div>
+</div>
+
+<!-- ── Delete confirm ── -->
+<div class="confirm-bg" id="confirmBg">
+  <div class="confirm-box">
+    <div style="font-size:32px;margin-bottom:10px">🗑</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:5px">Delete record?</div>
+    <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:20px" id="confirmMsg"></div>
+    <div style="display:flex;gap:7px;justify-content:center">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Delete from Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Loading ── -->
+<div class="loading-bg" id="loadingBg">
+  <div class="spin"></div>
+  <div class="loading-msg" id="loadingMsg">loading…</div>
+</div>
+
+<!-- ── Toasts ── -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+let API_URL = '';
+let DATA = [];
+let currentUser = null;
+let sortField = 'id';
+let sortDir = 1;
+let filters = {};
+let searchVal = '';
+let activeCellEl = null;   // currently editing TD
+let addingRow = false;
+
+// ════════════════════════════════════════════════════════════
+//  COLUMN DEFINITIONS  (what appears in the table, and how)
+// ════════════════════════════════════════════════════════════
+const COLS = [
+  // key, label, type, opts?, render?, editable, cls
+  {k:'id',          l:'ID',         t:'text',    cls:'col-id',       ro:true},
+  {k:'name',        l:'Name',       t:'text',    cls:'col-name'},
+  {k:'typeNorm',    l:'Type',       t:'select',  cls:'col-type',
+   opts:['','B2B','B2C','Both'],
+   render:v=>({B2B:b('B2B','bb2b'),B2C:b('B2C','bb2c'),Both:b('B2B+B2C','bboth')}[v]||dimVal(v))},
+  {k:'bizModel',    l:'Model',      t:'select',  cls:'col-model',
+   opts:['','Operator','Platform Provider','Game Studio','Affiliate','SaaS / Other','Lottery','Crypto Operator'],
+   render:v=>v?b(v,'blic'):dimVal('')},
+  {k:'status',      l:'Status',     t:'select',  cls:'col-status',
+   opts:['','Pre-launch','MVP','Launched','Operational','Full Sale','Operational Startup'],
+   render:v=>v?`<span style="font-size:10px;color:var(--text2)">${esc(v)}</span>`:dimVal('')},
+  {k:'regCategory', l:'Regulation', t:'select',  cls:'col-reg',
+   opts:['','Locally regulated','Globally regulated','Beyond regulation'],
+   render:v=>({'Locally regulated':b('Local','bloc'),'Globally regulated':b('Global','bglb'),'Beyond regulation':b('Beyond','bbey')}[v]||dimVal(v))},
+  {k:'licenceCodes',l:'Licences',   t:'text',    cls:'col-lic',
+   render:v=>(v||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>b(s,'blic')).join(' ')||dimVal('')},
+  {k:'revStage',    l:'Stage',      t:'select',  cls:'col-stage',
+   opts:['','Pre-revenue','Revenue Generating','Profitable'],
+   render:v=>({Profitable:b('Profitable','bpro'),'Revenue Generating':b('Revenue','brev'),'Pre-revenue':b('Pre-rev','bpre')}[v]||dimVal(v))},
+  {k:'askType',     l:'Ask',        t:'select',  cls:'col-ask',
+   opts:['','Equity','Acquisition','Loan','Partnership'],
+   render:v=>({Equity:b('Equity','beq'),Acquisition:b('Acquisition','bacq'),Loan:b('Loan','blon'),Partnership:b('Partnership','bpar')}[v]||dimVal(v))},
+  {k:'established', l:'Est.',       t:'text',    cls:'col-est'},
+  {k:'markets',     l:'Markets',    t:'text',    cls:'col-markets'},
+  {k:'finance',     l:'Finance',    t:'textarea',cls:'col-fin'},
+  {k:'ask',         l:'The Ask',    t:'textarea',cls:'col-ask-sum'},
+];
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const b = (t,c) => `<span class="badge ${c}">${esc(t)}</span>`;
+const dimVal = v => v ? `<span style="font-size:11px;color:var(--text2)">${esc(v)}</span>` : `<span style="color:var(--text3);font-style:italic;font-size:10px">—</span>`;
+
+function nextId() {
+  const nums = DATA.map(r=>{const m=String(r.id||'').match(/(\d+)/);return m?+m[1]:0;});
+  return '#CE' + String(Math.max(0,...nums)+1).padStart(4,'0');
+}
+
+// ════════════════════════════════════════════════════════════
+//  SETUP & AUTH
+// ════════════════════════════════════════════════════════════
+(function init(){
+  const saved = localStorage.getItem('ig_url');
+  if (saved) { API_URL = saved; document.getElementById('setupUrl').value = saved; connect(true); }
+})();
+
+function showSetup() { document.getElementById('setupOverlay').style.display='flex'; }
+
+async function connect(silent=false) {
+  const urlEl = document.getElementById('setupUrl');
+  const errEl = document.getElementById('setupError');
+  const url = (API_URL || urlEl.value || '').trim();
+  if (!url) { errEl.textContent='Please enter the Apps Script URL'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  if (!silent) showLoad('Connecting…');
+  try {
+    const res = await apiFetch(url, { action:'whoami' });
+    API_URL = url;
+    localStorage.setItem('ig_url', url);
+    currentUser = res.email;
+    // Update UI
+    document.getElementById('userEmail').textContent = res.email;
+    document.getElementById('userAvatar').textContent = res.email[0].toUpperCase();
+    document.getElementById('userChip').style.display='flex';
+    document.getElementById('statusDot').classList.add('live');
+    document.getElementById('setupOverlay').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    hideLoad();
+    await loadData();
+  } catch(e) {
+    hideLoad();
+    errEl.textContent = 'Connection failed: ' + e.message + ' — check the URL and re-deploy the script';
+    errEl.style.display='block';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  API
+// ════════════════════════════════════════════════════════════
+async function apiFetch(url, body) {
+  const r = await fetch(url, {
+    method:'POST',
+    body: JSON.stringify(body),
+    redirect:'follow',
+  });
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+const api = body => apiFetch(API_URL, body);
+
+async function loadData() {
+  showLoad('Loading from Google Sheets…');
+  try {
+    const res = await api({ action:'getAll' });
+    DATA = res.data || [];
+    toast(`${DATA.length} records loaded`, 'success');
+    render();
+  } catch(e) { toast('Load failed: '+e.message, 'error'); }
+  finally { hideLoad(); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  FILTER / SORT
+// ════════════════════════════════════════════════════════════
+function getFiltered() {
+  let d = DATA.slice();
+  const q = searchVal.toLowerCase();
+  if (q) d = d.filter(r=>[r.id,r.name,r.shortDesc,r.description,r.markets,r.features,r.licencesRaw,r.products,r.seo].some(v=>String(v||'').toLowerCase().includes(q)));
+  if (filters.type)  d = d.filter(r=>r.typeNorm===filters.type);
+  if (filters.model) d = d.filter(r=>r.bizModel===filters.model);
+  if (filters.reg)   d = d.filter(r=>r.regCategory===filters.reg);
+  if (filters.ask)   d = d.filter(r=>r.askType===filters.ask);
+  if (filters.rev)   d = d.filter(r=>r.revStage===filters.rev);
+  if (filters.lic)   d = d.filter(r=>(r.licenceCodes||'').includes(filters.lic));
+  d.sort((a,b)=>{const av=a[sortField]||'',bv=b[sortField]||'';return av<bv?-sortDir:av>bv?sortDir:0;});
+  return d;
+}
+
+function setSort(f) {
+  // Update header classes
+  document.querySelectorAll('th').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
+  sortDir = sortField===f ? -sortDir : 1;
+  sortField = f;
+  // Find and mark the th
+  const ths = document.querySelectorAll('#mainTable thead th');
+  COLS.forEach((c,i) => { if(c.k===f) ths[i].classList.add(sortDir===1?'sort-asc':'sort-desc'); });
+  renderRows();
+}
+
+function updateStats(filtered) {
+  document.getElementById('sTotal').textContent  = filtered.length;
+  document.getElementById('sB2B').textContent    = filtered.filter(r=>r.typeNorm==='B2B').length;
+  document.getElementById('sB2C').textContent    = filtered.filter(r=>r.typeNorm==='B2C').length;
+  document.getElementById('sBoth').textContent   = filtered.filter(r=>r.typeNorm==='Both').length;
+  document.getElementById('sProfit').textContent = filtered.filter(r=>r.revStage==='Profitable').length;
+  document.getElementById('sAcq').textContent    = filtered.filter(r=>r.askType==='Acquisition').length;
+  document.getElementById('rc').textContent      = filtered.length;
+}
+
+function updateFilterTags() {
+  const m = {type:'Type',model:'Model',reg:'Reg',ask:'Ask',rev:'Stage',lic:'Lic'};
+  document.getElementById('filterTags').innerHTML = Object.entries(filters).filter(([,v])=>v)
+    .map(([k,v])=>`<span class="ftag">${m[k]}: <b>${esc(v)}</b><button class="ftag-x" onclick="clearF('${k}')">✕</button></span>`).join('');
+}
+
+function clearF(k) {
+  delete filters[k];
+  const s={type:'fType',model:'fModel',reg:'fReg',ask:'fAsk',rev:'fRev',lic:'fLic'};
+  if(s[k]) document.getElementById(s[k]).value='';
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════════
+function render() {
+  const filtered = getFiltered();
+  updateStats(filtered);
+  updateFilterTags();
+  renderRows(filtered);
+}
+
+function renderRows(filtered) {
+  filtered = filtered || getFiltered();
+  const tbody = document.getElementById('tableBody');
+  // keep new-row-tr
+  const newRowTr = document.getElementById('newRowTr');
+
+  // Remove old data rows
+  Array.from(tbody.querySelectorAll('tr.data-row')).forEach(r=>r.remove());
+
+  document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
+
+  // Append after newRowTr
+  filtered.forEach(record => {
+    const tr = buildRow(record);
+    tbody.insertBefore(tr, null); // append
+  });
+}
+
+function buildRow(r) {
+  const tr = document.createElement('tr');
+  tr.className = 'data-row';
+  tr.dataset.id = r.id;
+
+  COLS.forEach(col => {
+    const td = document.createElement('td');
+    td.className = col.ro ? 'readonly' : '';
+    td.dataset.field = col.k;
+
+    // Display layer
+    const disp = document.createElement('div');
+    disp.className = 'cell-display';
+    const rawVal = r[col.k] || '';
+    disp.innerHTML = col.render ? col.render(rawVal) : (rawVal ? `<span style="color:var(--text)">${esc(String(rawVal).substring(0,80))}${String(rawVal).length>80?'…':''}</span>` : `<span style="color:var(--text3);font-style:italic;font-size:10px">—</span>`);
+    disp.title = rawVal;
+
+    // Click to view full record for ID col, else edit
+    if (col.k === 'id') {
+      disp.style.cursor = 'pointer';
+      disp.addEventListener('click', () => openDetail(r.id));
+      disp.innerHTML = `<span style="font-family:var(--mono);font-size:11px;color:var(--accent)">${esc(r.id)}</span>`;
+    } else if (!col.ro) {
+      disp.addEventListener('click', () => startCellEdit(td, r, col));
+    }
+
+    td.appendChild(disp);
+
+    // Edit layer
+    if (!col.ro) {
+      const edDiv = document.createElement('div');
+      edDiv.className = 'cell-editor';
+      const input = buildCellInput(col, rawVal, td, r);
+      edDiv.appendChild(input);
+      td.appendChild(edDiv);
+    }
+
+    tr.appendChild(td);
+  });
+
+  // Actions column
+  const actTd = document.createElement('td');
+  actTd.innerHTML = `<div class="row-actions">
+    <button class="icon-btn" onclick="openDetail('${esc(r.id)}')" title="View details">↗</button>
+    <button class="icon-btn" style="color:var(--red)" onclick="confirmDelete('${esc(r.id)}')" title="Delete">🗑</button>
+  </div>`;
+  tr.appendChild(actTd);
+
+  return tr;
+}
+
+// ════════════════════════════════════════════════════════════
+//  INLINE CELL EDITING
+// ════════════════════════════════════════════════════════════
+function buildCellInput(col, val, td, record) {
+  let el;
+  if (col.t === 'select') {
+    el = document.createElement('select');
+    el.className = 'cell-select';
+    (col.opts||[]).forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o || '— Select —';
+      if (o === val) opt.selected = true;
+      el.appendChild(opt);
+    });
+  } else if (col.t === 'textarea') {
+    el = document.createElement('textarea');
+    el.className = 'cell-textarea';
+    el.value = val;
+    el.rows = 3;
+  } else {
+    el = document.createElement('input');
+    el.className = 'cell-input';
+    el.type = 'text';
+    el.value = val;
+  }
+
+  // Save on Enter (input), Tab moves to next
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && col.t !== 'textarea') {
+      e.preventDefault();
+      commitCellEdit(td, record, col, el.value);
+    }
+    if (e.key === 'Escape') { e.preventDefault(); cancelCellEdit(td); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      commitCellEdit(td, record, col, el.value, true);
+    }
+  });
+
+  if (col.t === 'select') {
+    el.addEventListener('change', () => commitCellEdit(td, record, col, el.value));
+  }
+
+  el.addEventListener('blur', e => {
+    // Small delay so click on another cell doesn't double-fire
+    setTimeout(() => { if (td.classList.contains('editing')) cancelCellEdit(td); }, 150);
+  });
+
+  return el;
+}
+
+function startCellEdit(td, record, col) {
+  if (addingRow) return;
+  // Close any open cell
+  if (activeCellEl && activeCellEl !== td) cancelCellEdit(activeCellEl);
+  activeCellEl = td;
+  td.classList.add('editing');
+  const input = td.querySelector('.cell-input,.cell-select,.cell-textarea');
+  if (input) { input.focus(); if (input.select) input.select(); }
+}
+
+function cancelCellEdit(td) {
+  if (!td) return;
+  td.classList.remove('editing');
+  if (activeCellEl === td) activeCellEl = null;
+}
+
+async function commitCellEdit(td, record, col, newVal, moveNext=false) {
+  td.classList.remove('editing');
+  if (activeCellEl === td) activeCellEl = null;
+  const oldVal = record[col.k] || '';
+  if (String(newVal) === String(oldVal)) return; // no change
+
+  // Optimistic update
+  record[col.k] = newVal;
+  const disp = td.querySelector('.cell-display');
+  if (disp) disp.innerHTML = col.render ? col.render(newVal) : (newVal ? `<span style="color:var(--text)">${esc(String(newVal).substring(0,80))}</span>` : `<span style="color:var(--text3);font-style:italic;font-size:10px">—</span>`);
+
+  td.classList.add('saving');
+  setTimeout(()=>td.classList.remove('saving'), 700);
+
+  try {
+    await api({ action:'patch', id:record.id, field:col.k, value:newVal });
+    toast(`Saved: ${col.l}`, 'success');
+  } catch(e) {
+    // Revert on error
+    record[col.k] = oldVal;
+    if (disp) disp.innerHTML = col.render ? col.render(oldVal) : esc(oldVal);
+    td.classList.add('save-error');
+    setTimeout(()=>td.classList.remove('save-error'), 700);
+    toast('Save failed: '+e.message, 'error');
+  }
+
+  // Tab: move to next editable cell
+  if (moveNext) {
+    const tr = td.closest('tr');
+    const tds = Array.from(tr.querySelectorAll('td:not(.readonly):not(:last-child)'));
+    const idx = tds.indexOf(td);
+    if (idx !== -1 && tds[idx+1]) {
+      const nextTd = tds[idx+1];
+      const nextRecord = record;
+      const nextColKey = nextTd.dataset.field;
+      const nextCol = COLS.find(c=>c.k===nextColKey);
+      if (nextCol) startCellEdit(nextTd, nextRecord, nextCol);
+    }
+  }
+
+  // Refresh stats (type/stage/ask changed)
+  updateStats(getFiltered());
+}
+
+// ════════════════════════════════════════════════════════════
+//  ADD NEW ROW
+// ════════════════════════════════════════════════════════════
+function startAdd() {
+  if (addingRow) return;
+  addingRow = true;
+  cancelCellEdit(activeCellEl);
+  const tr = document.getElementById('newRowTr');
+  tr.classList.add('active');
+  // Pre-fill ID
+  const idInp = document.getElementById('nr_id');
+  idInp.value = nextId();
+  document.getElementById('nr_name').focus();
+  // Scroll to top of table
+  document.getElementById('mainTable').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function cancelAdd() {
+  addingRow = false;
+  const tr = document.getElementById('newRowTr');
+  tr.classList.remove('active');
+  ['id','name','typeNorm','bizModel','status','regCategory','licenceCodes','revStage','askType','established','markets','finance','ask']
+    .forEach(k => {
+      const el = document.getElementById('nr_'+k);
+      if(el){ el.value=''; if(el.tagName==='SELECT') el.selectedIndex=0; }
+    });
+}
+
+async function commitAdd() {
+  const id = document.getElementById('nr_id').value.trim();
+  if (!id) { toast('Project ID is required', 'error'); document.getElementById('nr_id').focus(); return; }
+  if (DATA.find(r=>r.id===id)) { toast('ID already exists: '+id, 'error'); return; }
+
+  const newRec = {
+    id,
+    name:         document.getElementById('nr_name').value.trim(),
+    typeNorm:     document.getElementById('nr_typeNorm').value,
+    bizModel:     document.getElementById('nr_bizModel').value,
+    status:       document.getElementById('nr_status').value,
+    regCategory:  document.getElementById('nr_regCategory').value,
+    licenceCodes: document.getElementById('nr_licenceCodes').value.trim(),
+    revStage:     document.getElementById('nr_revStage').value,
+    askType:      document.getElementById('nr_askType').value,
+    established:  document.getElementById('nr_established').value.trim(),
+    markets:      document.getElementById('nr_markets').value.trim(),
+    finance:      document.getElementById('nr_finance').value.trim(),
+    ask:          document.getElementById('nr_ask').value.trim(),
+    timestamp:    new Date().toISOString().split('T')[0],
+  };
+
+  showLoad('Saving to Google Sheets…');
+  try {
+    await api({ action:'create', data: newRec });
+    DATA.unshift(newRec);
+    cancelAdd();
+    render();
+    toast(`${id} added to Sheet`, 'success');
+  } catch(e) { toast('Add failed: '+e.message, 'error'); }
+  finally { hideLoad(); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  DELETE
+// ════════════════════════════════════════════════════════════
+let pendingDelId = null;
+function confirmDelete(id) {
+  pendingDelId = id;
+  const r = DATA.find(d=>d.id===id);
+  document.getElementById('confirmMsg').innerHTML = `Delete <b style="font-family:var(--mono)">${esc(id)}</b>${r&&r.name?` — ${esc(r.name)}`:''}?<br><span style="color:var(--text3)">This permanently removes the row from your Google Sheet.</span>`;
+  document.getElementById('confirmOk').onclick = doDelete;
+  document.getElementById('confirmBg').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmBg').classList.remove('open'); pendingDelId=null; }
+async function doDelete() {
+  if (!pendingDelId) return;
+  const id = pendingDelId;
+  closeConfirm(); closePanel();
+  showLoad('Deleting…');
+  try {
+    await api({ action:'delete', id });
+    DATA = DATA.filter(r=>r.id!==id);
+    render();
+    toast('Deleted '+id, 'success');
+  } catch(e) { toast('Delete failed: '+e.message, 'error'); }
+  finally { hideLoad(); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  DETAIL PANEL
+// ════════════════════════════════════════════════════════════
+function openDetail(id) {
+  const r = DATA.find(d=>d.id===id); if(!r) return;
+  document.getElementById('spId').textContent = r.id;
+  document.getElementById('spTitle').textContent = r.name || 'Unnamed Project';
+  document.getElementById('spBadges').innerHTML = [
+    r.typeNorm&&({B2B:b('B2B','bb2b'),B2C:b('B2C','bb2c'),Both:b('B2B+B2C','bboth')}[r.typeNorm]||''),
+    r.regCategory&&({'Locally regulated':b('Local','bloc'),'Globally regulated':b('Global','bglb'),'Beyond regulation':b('Beyond','bbey')}[r.regCategory]||''),
+    r.revStage&&({Profitable:b('Profitable','bpro'),'Revenue Generating':b('Revenue','brev'),'Pre-revenue':b('Pre-rev','bpre')}[r.revStage]||''),
+    r.askType&&({Equity:b('Equity','beq'),Acquisition:b('Acquisition','bacq'),Loan:b('Loan','blon'),Partnership:b('Partnership','bpar')}[r.askType]||''),
+    r.bizModel&&b(r.bizModel,'blic'),
+  ].filter(Boolean).join('');
+
+  const secs = [
+    {t:'Overview', f:[['Short Description',r.shortDesc,true],['Full Description',r.description,true]]},
+    {t:'Business', f:[['Type',r.typeNorm],['Model',r.bizModel],['Status',r.status],['Est.',r.established],['FTE',r.fte]]},
+    {t:'Technology', f:[['Platform',r.platform,true],['Products / Services',r.products,true],['Integrations',r.integrations,true],['Aggregators',r.aggregators,true]]},
+    {t:'Regulatory', f:[['Category',r.regCategory],['Codes',r.licenceCodes],['Raw',r.licencesRaw,true],['Markets',r.markets,true]]},
+    {t:'Commercial', f:[['Stage',r.revStage],['Ask Type',r.askType],['Finance',r.finance,true],['The Ask',r.ask,true]]},
+    {t:'Features', f:[['Key Features',r.features,true]]},
+  ];
+  let html='';
+  secs.forEach(s=>{
+    const rows=s.f.filter(([,v])=>v); if(!rows.length) return;
+    html+=`<div class="sp-section"><div class="sp-sec-title">${s.t}</div><div class="sp-grid">`;
+    rows.forEach(([l,v,full])=>{ html+=`<div class="sp-field${full?' full':''}"><div class="sp-field-lbl">${l}</div><div class="sp-field-val">${esc(v)}</div></div>`; });
+    html+='</div></div>';
+  });
+  document.getElementById('spBody').innerHTML = html;
+  const lnk = document.getElementById('spLink');
+  if(r.url){lnk.href=r.url;lnk.style.display='inline-flex';}else{lnk.style.display='none';}
+  document.getElementById('panelBg').classList.add('open');
+  document.getElementById('sidePanel').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closePanel(){document.getElementById('panelBg').classList.remove('open');document.getElementById('sidePanel').classList.remove('open');document.body.style.overflow='';}
+
+// ════════════════════════════════════════════════════════════
+//  EXPORT CSV
+// ════════════════════════════════════════════════════════════
+function exportCSV() {
+  const keys = COLS.map(c=>c.k);
+  const lines = [keys.join(',')];
+  getFiltered().forEach(r=>{lines.push(keys.map(k=>`"${String(r[k]||'').replace(/"/g,'""')}"`).join(','));});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
+  a.download = `igaming-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('CSV downloaded','success');
+}
+
+// ════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════════════════
+function showLoad(msg){document.getElementById('loadingMsg').textContent=msg;document.getElementById('loadingBg').classList.add('open');}
+function hideLoad(){document.getElementById('loadingBg').classList.remove('open');}
+function toast(msg,type='info'){
+  const w=document.getElementById('toastWrap');
+  const t=document.createElement('div');t.className=`toast ${type}`;
+  const icons={success:'✓',error:'✕',info:'·'};
+  t.innerHTML=`<span>${icons[type]}</span><span>${esc(msg)}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),200);},3000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  EVENT LISTENERS
+// ════════════════════════════════════════════════════════════
+document.getElementById('search').addEventListener('input', e=>{searchVal=e.target.value;render();});
+[['fType','type'],['fModel','model'],['fReg','reg'],['fAsk','ask'],['fRev','rev'],['fLic','lic']].forEach(([id,k])=>{
+  document.getElementById(id).addEventListener('change',e=>{filters[k]=e.target.value||'';render();});
+});
+document.getElementById('btnReset').addEventListener('click',()=>{
+  filters={};searchVal='';sortField='id';sortDir=1;
+  document.getElementById('search').value='';
+  document.querySelectorAll('.fsel').forEach(s=>s.value='');
+  render();
+});
+
+// Add row — keyboard shortcuts
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    closePanel();closeConfirm();
+    if(addingRow) cancelAdd();
+    if(activeCellEl) cancelCellEdit(activeCellEl);
+  }
+  // Enter on new row form
+  if(e.key==='Enter' && addingRow && !e.target.closest('#mainTable tbody tr.data-row')) commitAdd();
+});
+
+// Click outside cell = cancel edit
+document.addEventListener('click', e=>{
+  if(activeCellEl && !activeCellEl.contains(e.target)) cancelCellEdit(activeCellEl);
+});
+
+// Enter key on setup form
+document.getElementById('setupUrl').addEventListener('keydown', e=>{ if(e.key==='Enter') connect(); });
+</script>
+</body>
+</html>

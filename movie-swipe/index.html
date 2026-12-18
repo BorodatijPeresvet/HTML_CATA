@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Киносвайп для семьи</title>
+<meta name="claude:search" content="Семейное голосование за фильмы в стиле свайпов: каждый участник листает карточки фильмов влево или вправо, а фильмы, которые понравились всем, попадают во второй тур с оценкой от 1 до 5. Можно импортировать свои ссылки на кино и заметки, есть готовая подборка семейных и эпичных фильмов. Тёмно-красный кинозал, крупные карточки-постеры.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f2,#1c070d);--band:#7a1023;--ink:light-dark(#2a0a12,#fbe9ec);--mute:light-dark(#7d5560,#c99aa4);--card:light-dark(#ffffff,#2c0f17);--line:light-dark(#efd6dc,#4a1a26);--acc:#ffd23f;--yes:#1fa36a;--no:#e2465a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#2a0a12}
+input,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+a{color:inherit}
+header{background:var(--band);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header h1{font-size:clamp(24px,5vw,36px)}
+.sync{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:12px 16px;border-radius:14px 14px 0 0;font-weight:800;color:#ffd9df}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding:22px 0 60px}
+section[hidden]{display:none}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chip{background:var(--card);border:2px solid var(--line);padding:0 16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.muted{color:var(--mute);font-size:14px}
+/* swipe */
+.deck{position:relative;height:min(68vh,560px);max-width:420px;margin:0 auto}
+.card{position:absolute;inset:0;border-radius:24px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;box-shadow:0 18px 40px rgba(40,0,10,.35);touch-action:none;user-select:none;transition:transform .25s ease}
+.card.drag{transition:none}
+.card.back{transform:scale(.95) translateY(14px);filter:brightness(.8)}
+.card .big{position:absolute;top:18px;left:20px;right:20px;font-family:Unbounded;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.18;word-break:break-word}
+.card h2{font-size:clamp(24px,6vw,32px);margin-bottom:6px}
+.card .meta{font-weight:800;opacity:.9;margin-bottom:8px}
+.card p{margin:0 0 8px;font-size:15px;opacity:.95}
+.card a{font-weight:800}
+.tag{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:6px}
+.stamp{position:absolute;top:28px;font-family:Unbounded;font-size:30px;padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;transform:rotate(-12deg)}
+.stamp.y{left:22px;color:#7dffc0}.stamp.n{right:22px;color:#ffb3bd;transform:rotate(12deg)}
+.acts{display:flex;justify-content:center;gap:18px;margin-top:20px}
+.acts button{width:72px;height:72px;font-size:28px;padding:0}
+.acts .no{background:var(--no);color:#fff}.acts .yes{background:var(--yes);color:#fff}
+.acts .undo{width:56px;height:56px;font-size:20px;align-self:center}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;max-width:420px;margin:0 auto 14px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.done{text-align:center;max-width:460px;margin:40px auto}
+.done h2{font-size:28px;margin-bottom:10px}
+/* lists */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;gap:12px;align-items:center}
+.sw{width:54px;height:72px;border-radius:10px;flex:none;display:flex;align-items:flex-end;padding:4px;color:#fff;font:800 11px Unbounded}
+.stars{display:flex;gap:2px}
+.stars button{min-height:44px;min-width:40px;padding:0;background:none;font-size:26px;color:var(--line)}
+.stars button.on{color:var(--acc)}
+.rank{font-family:Unbounded;font-size:28px;color:var(--mute);width:40px;flex:none}
+.score{font-family:Unbounded;font-size:24px;margin-left:auto}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--band)}
+h2.sec{font-size:clamp(22px,4vw,30px);margin:6px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list{margin:10px 0 0;padding:0;list-style:none;max-height:300px;overflow:auto}
+.list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li span{flex:1}
+.x{min-height:36px;padding:0 12px;font-size:14px}
+label.tog{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+label.tog input{width:22px;height:22px}
+.hero{background:var(--band);color:#fff;border-radius:22px;padding:22px;margin-bottom:18px}
+.hero h2{font-size:clamp(24px,5vw,34px);margin-bottom:8px}
+.hero ol{margin:8px 0 0;padding-left:22px}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Киносвайп</h1><span class="sync" id="sync">Сохранение: только это устройство</span></div>
+  <nav id="nav">
+    <a href="#setup">Семья и фильмы</a>
+    <a href="#swipe">Тур 1: свайпы</a>
+    <a href="#final">Тур 2: оценки</a>
+    <a href="#results">Итог</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<section id="v-setup">
+  <div class="hero">
+    <h2>Выбираем кино без споров</h2>
+    <ol>
+      <li>Добавьте всех, кто смотрит, и (по желанию) свои ссылки на фильмы.</li>
+      <li>Тур 1: каждый свайпает — вправо «хочу», влево «нет».</li>
+      <li>Тур 2: фильмы, которые все свайпнули вправо, каждый оценивает от 1 до 5.</li>
+      <li>Итог: побеждает лучший средний балл.</li>
+    </ol>
+  </div>
+  <div class="cols">
+    <div class="box">
+      <h3>Кто смотрит</h3>
+      <form id="memForm" class="flex" style="margin-top:12px"><input id="memName" placeholder="Имя, например Мама" maxlength="24" style="flex:1"><button class="pri">Добавить</button></form>
+      <ul class="list" id="memList"></ul>
+    </div>
+    <div class="box">
+      <h3>Какие подборки в игре</h3>
+      <label class="tog"><input type="checkbox" id="setFam" checked> Семейная подборка <span class="muted" id="cFam"></span></label>
+      <label class="tog"><input type="checkbox" id="setEpic" checked> Самые эпичные фильмы <span class="muted" id="cEpic"></span></label>
+      <label class="tog"><input type="checkbox" id="setMine" checked> Мои ссылки и заметки <span class="muted" id="cMine"></span></label>
+      <p class="muted">Всего в колоде: <b id="cAll"></b></p>
+    </div>
+    <div class="box">
+      <h3>Импорт моих фильмов</h3>
+      <p class="muted">Вставьте ссылки (Кинопоиск, IMDb, Letterboxd, что угодно) или строки «Название — ссылка». Можно выбрать .md файлы из Obsidian-ваулта или .txt / .csv.</p>
+      <textarea id="impText" rows="5" placeholder="Дюна — https://www.kinopoisk.ru/film/409424/&#10;https://www.imdb.com/title/tt0133093/&#10;- [[Амели]]"></textarea>
+      <div class="flex" style="margin-top:10px">
+        <button class="pri" id="impBtn" type="button">Добавить из текста</button>
+        <label class="tog" style="font-weight:800"><input type="file" id="impFile" multiple accept=".md,.txt,.csv,.html,.htm" style="width:auto;border:0;padding:0;background:none"></label>
+      </div>
+      <p class="muted" id="impMsg"></p>
+      <ul class="list" id="mineList"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-swipe" hidden>
+  <div class="who" id="whoSwipe"></div>
+  <div id="swipeArea"></div>
+</section>
+
+<section id="v-final" hidden>
+  <h2 class="sec" id="finTitle">Финалисты</h2>
+  <p class="muted" id="finSub"></p>
+  <div class="who" id="whoFinal"></div>
+  <div class="grid" id="finList"></div>
+</section>
+
+<section id="v-results" hidden>
+  <h2 class="sec" id="resTitle">Итог</h2>
+  <p class="muted" id="resSub"></p>
+  <div class="grid" id="resList" style="margin-top:14px"></div>
+  <h2 class="sec" style="margin-top:34px">Прогресс семьи</h2>
+  <div class="grid" id="progList"></div>
+  <h2 class="sec" style="margin-top:34px">Почти совпали</h2>
+  <p class="muted">Не хватило одного голоса «за» — можно уговорить.</p>
+  <div class="grid" id="almostList"></div>
+</section>
+
+<p class="note">Описания фильмов — краткие пересказы. Если открыть страницу на разных телефонах, голоса общие, когда работает синхронизация (видно в шапке); иначе передавайте один телефон по кругу.</p>
+</main>
+
+<script>
+{
+const CAT = [
+ // family
+ ['lionking','Король Лев',1994,'Мультфильм','0+','fam','Львёнок Симба теряет отца и находит в себе силы вернуться домой.'],
+ ['walle','ВАЛЛ·И',2008,'Мультфильм','0+','fam','Маленький робот-уборщик на пустой Земле влюбляется и спасает человечество.'],
+ ['up','Вверх',2009,'Мультфильм','0+','fam','Старик привязывает к дому тысячи шаров и улетает в Южную Америку — с мальчиком-скаутом на крыльце.'],
+ ['coco','Тайна Коко',2017,'Мультфильм','12+','fam','Мальчик-музыкант попадает в Страну мёртвых и раскрывает тайну своей семьи.'],
+ ['insideout','Головоломка',2015,'Мультфильм','6+','fam','Эмоции девочки Райли пытаются помочь ей пережить переезд.'],
+ ['insideout2','Головоломка 2',2024,'Мультфильм','6+','fam','Райли становится подростком, и в штаб врываются новые эмоции во главе с Тревожностью.'],
+ ['spirited','Унесённые призраками',2001,'Аниме','12+','fam','Девочка оказывается в волшебной бане для духов и должна спасти родителей.'],
+ ['totoro','Мой сосед Тоторо',1988,'Аниме','0+','fam','Две сестры знакомятся с добрым лесным духом.'],
+ ['howlcastle','Ходячий замок',2004,'Аниме','12+','fam','Заколдованная девушка-старушка и чародей Хаул в шагающем замке.'],
+ ['dragon','Как приручить дракона',2010,'Мультфильм','6+','fam','Сын вождя викингов вместо охоты на драконов заводит себе дракона-друга.'],
+ ['zootopia','Зверополис',2016,'Мультфильм','6+','fam','Крольчиха-полицейский и лис-мошенник распутывают заговор в городе зверей.'],
+ ['toystory','История игрушек',1995,'Мультфильм','0+','fam','Ковбой Вуди ревнует хозяина к новому космическому рейнджеру Базз Лайтеру.'],
+ ['paddington2','Приключения Паддингтона 2',2017,'Семейный','6+','fam','Вежливый медвежонок попадает в тюрьму и меняет её к лучшему.'],
+ ['spiderverse','Человек-паук: Через вселенные',2018,'Мультфильм','6+','fam','Подросток Майлз Моралес встречает Людей-пауков из других миров.'],
+ ['wildrobot','Дикий робот',2024,'Мультфильм','6+','fam','Робот после кораблекрушения учится жить в лесу и растит гусёнка.'],
+ ['shrek','Шрек',2001,'Мультфильм','6+','fam','Огр, болтливый Осёл и принцесса с секретом.'],
+ ['nemo','В поисках Немо',2003,'Мультфильм','0+','fam','Рыба-клоун пересекает океан, чтобы найти сына.'],
+ ['ratatouille','Рататуй',2007,'Мультфильм','0+','fam','Крыса мечтает стать шеф-поваром в Париже.'],
+ ['incredibles','Суперсемейка',2004,'Мультфильм','6+','fam','Семья супергероев на пенсии снова спасает мир — вместе.'],
+ ['kungfu','Кунг-фу Панда',2008,'Мультфильм','6+','fam','Неуклюжий панда-лапшичник становится Воином Дракона.'],
+ ['moana','Моана',2016,'Мультфильм','6+','fam','Дочь вождя отправляется в океан вместе с полубогом Мауи.'],
+ ['frozen','Холодное сердце',2013,'Мультфильм','0+','fam','Анна ищет сестру Эльзу, случайно заморозившую королевство.'],
+ ['homealone','Один дома',1990,'Комедия','0+','fam','Кевина забыли дома на Рождество, а к дому идут грабители.'],
+ ['narnia','Хроники Нарнии: Лев, колдунья и волшебный шкаф',2005,'Фэнтези','12+','fam','Четверо детей через шкаф попадают в зачарованную страну.'],
+ ['chocolate','Чарли и шоколадная фабрика',2005,'Сказка','6+','fam','Пятеро детей выигрывают экскурсию на фабрику Вилли Вонки.'],
+ ['cheburashka','Чебурашка',2023,'Семейный','6+','fam','Пушистый зверёк, влюблённый в апельсины, меняет жизнь угрюмого садовника.'],
+ // epic
+ ['lotr1','Властелин колец: Братство Кольца',2001,'Фэнтези','12+','epic','Хоббит Фродо отправляется уничтожить Кольцо Всевластья.'],
+ ['lotr2','Властелин колец: Две крепости',2002,'Фэнтези','12+','epic','Братство разделено, впереди битва за Хельмову Падь.'],
+ ['lotr3','Властелин колец: Возвращение короля',2003,'Фэнтези','12+','epic','Последняя битва за Средиземье и путь к Роковой горе.'],
+ ['hobbit','Хоббит: Нежданное путешествие',2012,'Фэнтези','12+','epic','Бильбо и тринадцать гномов идут отвоёвывать Одинокую гору.'],
+ ['hp1','Гарри Поттер и философский камень',2001,'Фэнтези','12+','epic','Мальчик узнаёт, что он волшебник, и едет в Хогвартс.'],
+ ['starwars','Звёздные войны: Новая надежда',1977,'Космос','0+','epic','Фермер Люк Скайуокер вступает в борьбу с Империей.'],
+ ['jurassic','Парк юрского периода',1993,'Приключения','12+','epic','Парк с живыми динозаврами выходит из-под контроля.'],
+ ['bttf','Назад в будущее',1985,'Приключения','12+','epic','Марти на машине времени попадает в юность своих родителей.'],
+ ['pirates','Пираты Карибского моря: Проклятие «Чёрной жемчужины»',2003,'Приключения','12+','epic','Капитан Джек Воробей и проклятая команда пиратов.'],
+ ['avatar','Аватар',2009,'Фантастика','12+','epic','Морпех на чужой планете Пандора встаёт на сторону её народа.'],
+ ['interstellar','Интерстеллар',2014,'Фантастика','16+','epic','Экспедиция через червоточину ищет новый дом для человечества.'],
+ ['inception','Начало',2010,'Фантастика','12+','epic','Команда воров проникает в сны, чтобы внедрить идею.'],
+ ['dune1','Дюна',2021,'Фантастика','12+','epic','Пол Атрейдес и пустынная планета Арракис.'],
+ ['dune2','Дюна: Часть вторая',2024,'Фантастика','12+','epic','Пол объединяется с фрименами и мстит за свою семью.'],
+ ['gladiator','Гладиатор',2000,'История','16+','epic','Преданный генерал становится гладиатором и бросает вызов императору.'],
+ ['braveheart','Храброе сердце',1995,'История','16+','epic','Уильям Уоллес поднимает Шотландию на восстание.'],
+ ['titanic','Титаник',1997,'Драма','12+','epic','История любви на борту обречённого лайнера.'],
+ ['darkknight','Тёмный рыцарь',2008,'Боевик','16+','epic','Бэтмен против Джокера в борьбе за душу Готэма.'],
+ ['endgame','Мстители: Финал',2019,'Боевик','16+','epic','Выжившие герои пытаются отменить щелчок Таноса.'],
+ ['madmax','Безумный Макс: Дорога ярости',2015,'Боевик','18+','epic','Погоня через пустыню длиной во весь фильм.'],
+ ['topgun','Топ Ган: Мэверик',2022,'Боевик','12+','epic','Легендарный пилот готовит молодых асов к невозможной миссии.'],
+ ['matrix','Матрица',1999,'Фантастика','16+','epic','Хакер Нео узнаёт, что мир — симуляция.'],
+ ['lastsamurai','Последний самурай',2003,'История','16+','epic','Американский офицер в Японии переходит на сторону самураев.'],
+ ['t34','Т-34',2018,'Военный','12+','epic','Советский танкист устраивает побег из плена на танке.']
+].map(([id,t,y,g,a,set,d])=>({id,t,y,g,a,set,d}));
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const grad=m=>{const h=hue(m.id);return `linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+40)%360} 60% 16%))`};
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+
+/* ---------- state ---------- */
+const LS='kinoswipe.v1';
+let S={members:[],mine:[],settings:{fam:true,epic:true,mine:true}};
+let me=null, db=null;
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)S=Object.assign(S,o);me=localStorage.getItem(LS+'.me')}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S));if(me)localStorage.setItem(LS+'.me',me)}catch(e){}};
+
+const deck=()=>[...CAT.filter(m=>S.settings[m.set]),...(S.settings.mine?S.mine:[])];
+const mem=id=>S.members.find(m=>m.id===id);
+
+/* ---------- db sync (optional) ---------- */
+const pending={};
+function put(kind,obj){ // kind: members | movies | settings
+  saveLocal();
+  if(!db)return;
+  const path=kind==='settings'?'settings/main':kind+'/'+obj.id;
+  clearTimeout(pending[path]);
+  pending[path]=setTimeout(()=>db.doc(path).set(JSON.parse(JSON.stringify(obj))).catch(e=>setSync('Ошибка сохранения: '+e.message)),400);
+}
+function del(kind,id){saveLocal();if(db)db.doc(kind+'/'+id).delete().catch(()=>{})}
+function setSync(t){$('sync').textContent=t}
+
+(async()=>{
+  try{
+    const c=window.claude; if(!c?.use)return;
+    const d=await c.use('db'); if(!d)return;
+    db=d;
+    setSync('Синхронизация…');
+    const tmo=setTimeout(()=>setSync('Синхронизация не отвечает — сохраняю на устройстве'),10000);
+    let first={};
+    const seed=(name,snap)=>{ // migrate local data up if db is empty on first live answer
+      if(first[name])return; if(snap.metadata?.fromCache)return; first[name]=1;
+    };
+    db.collection('members').onSnapshot(s=>{
+      clearTimeout(tmo);seed('m',s);
+      const live=s.docs.map(x=>x.data());
+      if(!live.length&&!s.metadata?.fromCache&&S.members.length){S.members.forEach(m=>put('members',m));return}
+      // keep my in-flight edits
+      S.members=live.map(m=>{const l=S.members.find(x=>x.id===m.id);return pending['members/'+m.id]&&l?l:{r1:{},r2:{},...m}});
+      setSync('Общие голоса: синхронизировано');saveLocal();render();
+    },e=>setSync('Синхронизация недоступна — сохраняю на устройстве'));
+    db.collection('movies').onSnapshot(s=>{
+      const live=s.docs.map(x=>x.data());
+      if(!live.length&&!s.metadata?.fromCache&&S.mine.length){S.mine.forEach(m=>put('movies',m));return}
+      S.mine=live;saveLocal();render();
+    },()=>{});
+    db.doc('settings/main').onSnapshot(s=>{if(s.exists){S.settings={...S.settings,...s.data()};saveLocal();render()}},()=>{});
+  }catch(e){}
+})();
+
+/* ---------- views ---------- */
+const views=['setup','swipe','final','results'];
+function view(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'setup';return v}
+function render(){
+  const v=view();
+  views.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
+  if(me&&!mem(me))me=null;
+  if(!me&&S.members[0])me=S.members[0].id;
+  ({setup:rSetup,swipe:rSwipe,final:rFinal,results:rResults})[v]();
+}
+addEventListener('hashchange',render);
+
+function whoBar(el,stat){
+  if(!S.members.length){el.innerHTML='<p>Сначала добавьте участников во вкладке <a href="#setup">«Семья и фильмы»</a>.</p>';return}
+  el.innerHTML='<span class="muted">Кто голосует:</span>'+S.members.map(m=>`<button class="chip" data-who="${esc(m.id)}" aria-pressed="${m.id===me}">${esc(m.name)} <span class="muted">${esc(stat(m))}</span></button>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){me=b.dataset.who;saveLocal();render()}});
+
+/* setup */
+function rSetup(){
+  $('memList').innerHTML=S.members.map(m=>`<li><span>${esc(m.name)}</span><button class="x" data-delmem="${esc(m.id)}">Убрать</button></li>`).join('')||'<li class="muted">Пока никого</li>';
+  $('setFam').checked=S.settings.fam;$('setEpic').checked=S.settings.epic;$('setMine').checked=S.settings.mine;
+  $('cFam').textContent=CAT.filter(m=>m.set==='fam').length;
+  $('cEpic').textContent=CAT.filter(m=>m.set==='epic').length;
+  $('cMine').textContent=S.mine.length;
+  $('cAll').textContent=deck().length;
+  $('mineList').innerHTML=S.mine.map(m=>`<li><span>${esc(m.t)}${m.y?' ('+esc(m.y)+')':''}${safeUrl(m.u)?` · <a href="${esc(m.u)}" target="_blank" rel="noopener">ссылка</a>`:''}</span><button class="x" data-delmov="${esc(m.id)}">Убрать</button></li>`).join('');
+}
+$('memForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('memName').value.trim();if(!n)return;
+  const m={id:'m'+Date.now().toString(36),name:n,r1:{},r2:{}};
+  S.members.push(m);if(!me)me=m.id;$('memName').value='';put('members',m);render();
+});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-delmem]');
+  if(a){const id=a.dataset.delmem;if(a.dataset.sure){S.members=S.members.filter(m=>m.id!==id);del('members',id);render()}else{a.dataset.sure=1;a.textContent='Точно? Голоса пропадут'}}
+  const b=e.target.closest('[data-delmov]');
+  if(b){const id=b.dataset.delmov;S.mine=S.mine.filter(m=>m.id!==id);del('movies',id);render()}
+});
+['Fam','Epic','Mine'].forEach(k=>$('set'+k).addEventListener('change',e=>{S.settings[k.toLowerCase()]=e.target.checked;put('settings',S.settings);render()}));
+
+/* import */
+function titleFromUrl(u){
+  try{
+    const x=new URL(u);
+    let m;
+    if(m=u.match(/imdb\.com\/title\/(tt\d+)/))return 'IMDb '+m[1];
+    if(m=u.match(/kinopoisk\.ru\/(?:film|series)\/(\d+)/))return 'Кинопоиск №'+m[1];
+    const seg=x.pathname.split('/').filter(Boolean).pop()||x.hostname;
+    return decodeURIComponent(seg).replace(/[-_+]+/g,' ').replace(/\.\w+$/,'').replace(/^\d+\s+/,'').trim()||x.hostname;
+  }catch(e){return u}
+}
+function parse(text,file){
+  const out=[];
+  const fm=text.match(/^---\n([\s\S]*?)\n---/);
+  let fmTitle=fm&&(fm[1].match(/^(?:title|name|название):\s*"?(.+?)"?\s*$/mi)||[])[1];
+  const fmYear=fm&&(fm[1].match(/^(?:year|год):\s*(\d{4})/mi)||[])[1];
+  const lines=text.replace(/^---\n[\s\S]*?\n---/,'').split(/\r?\n/);
+  for(let line of lines){
+    line=line.trim();if(!line)continue;
+    const urls=line.match(/https?:\/\/[^\s)<>\]"']+/g)||[];
+    const md=[...line.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)];
+    if(md.length){md.forEach(x=>out.push({t:x[1],u:x[2]}));continue}
+    if(urls.length){
+      let t=line.replace(/https?:\/\/\S+/g,'').replace(/^[-*>#\d.\s]+/,'').replace(/[\[\]|,;:—–-]+\s*$/,'').replace(/[\[\]]/g,'').trim();
+      urls.forEach(u=>out.push({t:t||'',u}));continue;
+    }
+    const wl=[...line.matchAll(/\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g)];
+    if(wl.length){wl.forEach(x=>out.push({t:x[1].trim()}));continue}
+    if(file&&!/\.md$/i.test(file)&&/^[-*]\s+\S/.test(line))out.push({t:line.replace(/^[-*]\s+/,'')});
+    if(!file&&!/^#/.test(line))out.push({t:line.replace(/^[-*\d.)\s]+/,'')});
+  }
+  if(file&&/\.md$/i.test(file)){
+    const name=fmTitle||file.replace(/\.md$/i,'');
+    if(out.length<=1){ // a single-movie note: title from note name
+      return [{t:name,u:out[0]?.u||'',y:fmYear||''}];
+    }
+  }
+  return out;
+}
+function addParsed(items){
+  let n=0;
+  const known=new Set([...CAT.map(m=>m.t.toLowerCase()),...S.mine.map(m=>(m.u||m.t).toLowerCase())]);
+  for(const it of items){
+    let t=(it.t||'').trim(), u=safeUrl((it.u||'').replace(/^http:/i,'https:'));
+    let y=it.y||'';
+    const ym=t.match(/\((\d{4})\)/);if(ym){y=ym[1];t=t.replace(ym[0],'').trim()}
+    if(!t&&u)t=titleFromUrl(u);
+    if(!t)continue;t=t.slice(0,90);
+    const key=(u||t).toLowerCase();
+    if(known.has(key)||known.has(t.toLowerCase()))continue;
+    known.add(key);
+    const m={id:'u'+hue(key)+Date.now().toString(36).slice(-4)+n,t,y,u,g:u?new URL(u).hostname.replace(/^www\./,''):'Из заметок',a:'',set:'mine',d:'Из вашего списка.'};
+    S.mine.push(m);put('movies',m);n++;
+  }
+  return n;
+}
+$('impBtn').addEventListener('click',()=>{
+  const n=addParsed(parse($('impText').value));
+  $('impMsg').textContent=n?`Добавлено фильмов: ${n}`:'Новых фильмов не нашлось (дубликаты пропущены).';
+  if(n)$('impText').value='';render();
+});
+$('impFile').addEventListener('change',async e=>{
+  let items=[];
+  for(const f of e.target.files){const t=await f.text();items.push(...parse(f.name.endsWith('.html')||f.name.endsWith('.htm')?[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('a[href]')].map(a=>`[${a.textContent.trim()||a.href}](${a.href})`).join('\n'):t,f.name))}
+  const n=addParsed(items);
+  $('impMsg').textContent=`Файлов: ${e.target.files.length}, добавлено фильмов: ${n}`;e.target.value='';render();
+});
+
+/* swipe */
+let history=[];
+function rSwipe(){
+  const D=deck();
+  whoBar($('whoSwipe'),m=>`${Object.keys(m.r1||{}).filter(id=>D.some(x=>x.id===id)).length}/${D.length}`);
+  const area=$('swipeArea'), m=mem(me);
+  if(!m){area.innerHTML='';return}
+  const left=D.filter(x=>!(x.id in (m.r1||{})));
+  const done=D.length-left.length;
+  if(!left.length){
+    area.innerHTML=`<div class="done"><h2>${esc(m.name)}, всё просвайпано!</h2><p>Передайте телефон следующему или переходите во <a href="#final">второй тур</a>.</p><button id="undoAll">Вернуть последний фильм</button></div>`;
+    $('undoAll').onclick=undo;return;
+  }
+  const top=left[0], next=left[1];
+  const card=(x,cls)=>`<div class="card ${cls}" style="background:${grad(x)}" ${cls?'aria-hidden="true"':`aria-label="${esc(x.t)}"`}>
+    <div class="big">${esc(x.t)}</div>
+    <div class="stamp y">ХОЧУ</div><div class="stamp n">НЕТ</div>
+    <div><span class="tag">${x.set==='fam'?'Семейное':x.set==='epic'?'Эпик':'Мой список'}</span>${x.a?`<span class="tag">${esc(x.a)}</span>`:''}</div>
+    <h2>${esc(x.t)}</h2>
+    <div class="meta">${[x.y,x.g].filter(Boolean).map(esc).join(' · ')}</div>
+    <p>${esc(x.d)}</p>
+    ${safeUrl(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Открыть ссылку</a>`:''}
+  </div>`;
+  area.innerHTML=`<div class="bar"><i style="width:${done/D.length*100}%"></i></div>
+   <p class="muted" style="text-align:center;margin:0 0 10px">${esc(m.name)}: ${done+1} из ${D.length}</p>
+   <div class="deck">${next?card(next,'back'):''}${card(top,'')}</div>
+   <div class="acts"><button class="no" id="bNo" aria-label="Нет">✕</button><button class="undo" id="bUndo" aria-label="Отменить" ${history.length?'':'disabled'}>↶</button><button class="yes" id="bYes" aria-label="Хочу">✓</button></div>
+   <p class="muted" style="text-align:center">Тяните карточку или жмите ← →</p>`;
+  $('bNo').onclick=()=>fly(-1);$('bYes').onclick=()=>fly(1);$('bUndo').onclick=undo;
+  drag(area.querySelector('.card:not(.back)'),top.id);
+  function fly(dir){
+    const c=area.querySelector('.card:not(.back)');
+    c.style.transform=`translateX(${dir*140}%) rotate(${dir*24}deg)`;
+    c.querySelector(dir>0?'.y':'.n').style.opacity=1;
+    setTimeout(()=>vote(top.id,dir>0?1:0),180);
+  }
+  rSwipe.fly=fly;
+}
+function vote(id,v){const m=mem(me);if(!m)return;m.r1={...m.r1,[id]:v};history.push([me,id]);put('members',m);render()}
+function undo(){
+  const h=history.pop();const m=h?mem(h[0]):mem(me);if(!m)return;
+  let id=h?.[1];
+  if(!id){const D=deck().filter(x=>x.id in (m.r1||{}));id=D[D.length-1]?.id}
+  if(!id)return;
+  const r={...m.r1};delete r[id];m.r1=r;me=m.id;put('members',m);render();
+}
+function drag(c,id){
+  let x0=null,dx=0;
+  c.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;x0=e.clientX;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
+  c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.querySelector('.y').style.opacity=Math.max(0,dx/120);c.querySelector('.n').style.opacity=Math.max(0,-dx/120)});
+  const end=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');if(Math.abs(dx)>100)rSwipe.fly(Math.sign(dx));else{c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}dx=0};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+addEventListener('keydown',e=>{if(view()!=='swipe'||e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight')rSwipe.fly?.(1);if(e.key==='ArrowLeft')rSwipe.fly?.(-1);if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
+
+/* round 2 */
+function finalists(){
+  const D=deck(), M=S.members;
+  if(!M.length)return {all:[],pending:0};
+  const all=D.filter(x=>M.every(m=>m.r1?.[x.id]===1));
+  const pending=D.filter(x=>M.some(m=>!(x.id in (m.r1||{})))&&M.every(m=>m.r1?.[x.id]!==0)).length;
+  return {all,pending};
+}
+function stars(id,val){return `<div class="stars" role="group" aria-label="Оценка">${[1,2,3,4,5].map(n=>`<button class="${n<=val?'on':''}" data-rate="${esc(id)}" data-n="${n}" aria-label="${n} из 5" aria-pressed="${n===val}">★</button>`).join('')}</div>`}
+function rFinal(){
+  const {all,pending}=finalists();
+  whoBar($('whoFinal'),m=>`${all.filter(x=>m.r2?.[x.id]).length}/${all.length}`);
+  $('finTitle').textContent=all.length?`Финалистов: ${all.length}`:'Финалистов пока нет';
+  $('finSub').textContent=(all.length?'Эти фильмы свайпнули вправо все. Оцените каждый от 1 до 5.':'Сюда попадут фильмы, которые все участники свайпнули вправо.')+(pending?` Ещё ${pending} фильмов ждут чьих-то свайпов.`:'');
+  const m=mem(me);
+  $('finList').innerHTML=all.map(x=>`<div class="box"><div class="row"><div class="sw" style="background:${grad(x)}">${esc(String(x.y||''))}</div><div><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">${[x.g,x.a].filter(Boolean).map(esc).join(' · ')}</div></div></div>${m?stars(x.id,m.r2?.[x.id]||0):''}</div>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;const m=mem(me);if(!m)return;m.r2={...m.r2,[b.dataset.rate]:+b.dataset.n};put('members',m);render()});
+
+/* results */
+function rResults(){
+  const {all}=finalists(), M=S.members, D=deck();
+  const rows=all.map(x=>{const v=M.map(m=>m.r2?.[x.id]).filter(Boolean);return {x,v,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:0}}).sort((a,b)=>b.avg-a.avg||b.v.length-a.v.length);
+  const fully=rows.filter(r=>r.v.length===M.length).length;
+  $('resTitle').textContent=rows[0]?.avg?`Сегодня смотрим: ${rows[0].x.t}`:'Итог появится после второго тура';
+  $('resSub').textContent=rows.length?`Финалистов ${rows.length}, полностью оценены ${fully}. Средний балл по всем, кто оценил.`:'';
+  $('resList').innerHTML=rows.map((r,i)=>`<div class="box"><div class="row"><span class="rank">${i+1}</span><div><h3 style="font-size:17px">${esc(r.x.t)}</h3><div class="muted">${M.map(m=>esc(m.name)+': '+(m.r2?.[r.x.id]||'—')).join(' · ')}</div></div><span class="score">${r.avg?r.avg.toFixed(1):'—'}</span></div><div class="meter"><i style="width:${r.avg/5*100}%"></i></div></div>`).join('');
+  $('progList').innerHTML=M.map(m=>{const n=D.filter(x=>x.id in (m.r1||{})).length,y=D.filter(x=>m.r1?.[x.id]===1).length;return `<div class="box"><h3 style="font-size:17px">${esc(m.name)}</h3><div class="muted">Просвайпано ${n} из ${D.length}, «хочу» — ${y}. Оценено финалистов: ${all.filter(x=>m.r2?.[x.id]).length} из ${all.length}</div><div class="meter"><i style="width:${D.length?n/D.length*100:0}%"></i></div></div>`}).join('')||'<p class="muted">Нет участников.</p>';
+  const almost=M.length>1?D.filter(x=>{const yes=M.filter(m=>m.r1?.[x.id]===1).length,no=M.filter(m=>m.r1?.[x.id]===0);return yes===M.length-1&&no.length===1}):[];
+  $('almostList').innerHTML=almost.map(x=>{const n=M.find(m=>m.r1?.[x.id]===0);return `<div class="box"><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">Против: ${esc(n.name)}</div></div>`}).join('')||'<p class="muted">Пока нет.</p>';
+}
+
+addEventListener('claude:export',e=>e.detail.setRows?.('#resList',deck().map(x=>({'Фильм':x.t,'Год':x.y||'','Подборка':x.set,...Object.fromEntries(S.members.map(m=>[m.name+' (тур 1)',m.r1?.[x.id]===1?'за':m.r1?.[x.id]===0?'против':'']).concat(S.members.map(m=>[m.name+' (оценка)',m.r2?.[x.id]||''])))}))));
+
+render();
+}
+</script>
+</body>
+</html>

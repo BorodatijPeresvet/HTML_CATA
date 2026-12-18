@@ -29,23 +29,23 @@ nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
 nav a{flex:none;text-decoration:none;padding:12px 16px;border-radius:14px 14px 0 0;font-weight:800;color:#ffd9df}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 main{padding:22px 0 60px}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .chip{background:var(--card);border:2px solid var(--line);padding:0 16px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .muted{color:var(--mute);font-size:14px}
 /* swipe */
-.deck{position:relative;height:min(68vh,560px);max-width:420px;margin:0 auto}
-.card{position:absolute;inset:0;border-radius:24px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;box-shadow:0 18px 40px rgba(40,0,10,.35);touch-action:none;user-select:none;transition:transform .25s ease}
+.deck{position:relative;height:min(72vh,600px);max-width:420px;margin:0 auto}
+.card{position:absolute;inset:0;border-radius:24px;overflow:hidden;color:#fff;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(40,0,10,.35);touch-action:none;user-select:none;transition:transform .25s ease}
 .card.drag{transition:none}
 .card.back{transform:scale(.95) translateY(14px);filter:brightness(.8)}
-.card .big{position:absolute;top:18px;left:20px;right:20px;font-family:Unbounded;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.18;word-break:break-word}
-.card h2{font-size:clamp(24px,6vw,32px);margin-bottom:6px}
+.pic{flex:1;position:relative;overflow:hidden;min-height:0}.pic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.info{padding:14px 18px 16px;background:rgba(20,0,8,.55)}.card .big{position:absolute;top:18px;left:20px;right:20px;font-family:Unbounded;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.18;word-break:break-word}
+.card h2{font-size:clamp(20px,5vw,26px);margin:6px 0 4px}
 .card .meta{font-weight:800;opacity:.9;margin-bottom:8px}
-.card p{margin:0 0 8px;font-size:15px;opacity:.95}
+.card p{margin:0;font-size:15px;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card a{font-weight:800}
 .tag{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:6px}
-.stamp{position:absolute;top:28px;font-family:Unbounded;font-size:30px;padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;transform:rotate(-12deg)}
+.stamp{position:absolute;z-index:2;top:28px;font-family:Unbounded;font-size:30px;padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;transform:rotate(-12deg)}
 .stamp.y{left:22px;color:#7dffc0}.stamp.n{right:22px;color:#ffb3bd;transform:rotate(12deg)}
 .acts{display:flex;justify-content:center;gap:18px;margin-top:20px}
 .acts button{width:72px;height:72px;font-size:28px;padding:0}
@@ -59,7 +59,8 @@ section[hidden]{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .row{display:flex;gap:12px;align-items:center}
-.sw{width:54px;height:72px;border-radius:10px;flex:none;display:flex;align-items:flex-end;padding:4px;color:#fff;font:800 11px Unbounded}
+.sw{width:72px;height:104px;border-radius:10px;flex:none;display:flex;align-items:flex-end;padding:4px;color:#fff;font:800 11px Unbounded;overflow:hidden;position:relative}.sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.desc{font-size:14px;margin:6px 0 0}.row{align-items:flex-start}
+.login{max-width:640px;margin:20px auto}.login input{color:#2a0a12;background:#fff}.out{background:rgba(255,255,255,.18);color:#fff;margin-left:6px}#meBox{font-size:14px}
 .stars{display:flex;gap:2px}
 .stars button{min-height:44px;min-width:40px;padding:0;background:none;font-size:26px;color:var(--line)}
 .stars button.on{color:var(--acc)}
@@ -85,30 +86,38 @@ label.tog input{width:22px;height:22px}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>Киносвайп</h1><span class="sync" id="sync">Сохранение: только это устройство</span></div>
-  <nav id="nav">
-    <a href="#setup">Семья и фильмы</a>
+  <div class="top"><h1>Киносвайп</h1><div class="flex"><span class="sync" id="sync">Сохранение: только это устройство</span><span id="meBox" hidden>Ты: <b id="meName"></b> <button class="x out" id="logout">Сменить</button></span></div></div>
+  <nav id="nav" hidden>
     <a href="#swipe">Тур 1: свайпы</a>
     <a href="#final">Тур 2: оценки</a>
     <a href="#results">Итог</a>
+    <a href="#setup">Фильмы и семья</a>
   </nav>
 </div></header>
 <main class="wrap">
 
-<section id="v-setup">
-  <div class="hero">
+<section id="v-login" hidden>
+  <div class="hero login">
     <h2>Выбираем кино без споров</h2>
     <ol>
-      <li>Добавьте всех, кто смотрит, и (по желанию) свои ссылки на фильмы.</li>
       <li>Тур 1: каждый свайпает — вправо «хочу», влево «нет».</li>
       <li>Тур 2: фильмы, которые все свайпнули вправо, каждый оценивает от 1 до 5.</li>
       <li>Итог: побеждает лучший средний балл.</li>
     </ol>
+    <form id="loginForm" class="flex" style="margin-top:18px">
+      <label for="loginName" style="width:100%;font-weight:800">Как тебя зовут?</label>
+      <input id="loginName" placeholder="Например, Мама" maxlength="24" autocomplete="nickname" style="flex:1">
+      <button class="pri">Начать</button>
+    </form>
+    <p id="loginHint" style="margin:10px 0 0;opacity:.85"></p>
   </div>
+</section>
+
+<section id="v-setup">
   <div class="cols">
     <div class="box">
-      <h3>Кто смотрит</h3>
-      <form id="memForm" class="flex" style="margin-top:12px"><input id="memName" placeholder="Имя, например Мама" maxlength="24" style="flex:1"><button class="pri">Добавить</button></form>
+      <h3>Кто в игре</h3>
+      <p class="muted">Каждый попадает сюда, когда вводит своё имя на главной.</p>
       <ul class="list" id="memList"></ul>
     </div>
     <div class="box">
@@ -126,6 +135,7 @@ label.tog input{width:22px;height:22px}
         <button class="pri" id="impBtn" type="button">Добавить из текста</button>
         <label class="tog" style="font-weight:800"><input type="file" id="impFile" multiple accept=".md,.txt,.csv,.html,.htm" style="width:auto;border:0;padding:0;background:none"></label>
       </div>
+      <button id="aiBtn" type="button" hidden style="margin-top:10px">Дописать описания с помощью Claude</button>
       <p class="muted" id="impMsg"></p>
       <ul class="list" id="mineList"></ul>
     </div>
@@ -133,15 +143,13 @@ label.tog input{width:22px;height:22px}
 </section>
 
 <section id="v-swipe" hidden>
-  <div class="who" id="whoSwipe"></div>
-  <div id="swipeArea"></div>
+    <div id="swipeArea"></div>
 </section>
 
 <section id="v-final" hidden>
   <h2 class="sec" id="finTitle">Финалисты</h2>
   <p class="muted" id="finSub"></p>
-  <div class="who" id="whoFinal"></div>
-  <div class="grid" id="finList"></div>
+    <div class="grid" id="finList"></div>
 </section>
 
 <section id="v-results" hidden>
@@ -220,6 +228,8 @@ const $=i=>document.getElementById(i);
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const grad=m=>{const h=hue(m.id);return `linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+40)%360} 60% 16%))`};
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const POSTERS=new Set('avatar braveheart bttf cheburashka chocolate coco darkknight dragon dune1 dune2 endgame frozen gladiator hobbit homealone howlcastle hp1 inception incredibles insideout insideout2 interstellar jurassic kungfu lastsamurai lionking lotr1 lotr2 lotr3 madmax matrix moana narnia nemo paddington2 pirates ratatouille shrek spiderverse spirited starwars t34 titanic topgun totoro toystory up walle wildrobot zootopia'.split(' ').filter(Boolean));
+const poster=m=>POSTERS.has(m.id)?`<img src="posters/${esc(m.id)}.jpg" alt="Постер: ${esc(m.t)}" loading="lazy">`:'';
 
 /* ---------- state ---------- */
 const LS='kinoswipe.v1';
@@ -260,7 +270,7 @@ function setSync(t){$('sync').textContent=t}
       if(!live.length&&!s.metadata?.fromCache&&S.members.length){S.members.forEach(m=>put('members',m));return}
       // keep my in-flight edits
       S.members=live.map(m=>{const l=S.members.find(x=>x.id===m.id);return pending['members/'+m.id]&&l?l:{r1:{},r2:{},...m}});
-      setSync('Общие голоса: синхронизировано');saveLocal();render();
+      synced=true;setSync('Общие голоса: синхронизировано');saveLocal();render();
     },e=>setSync('Синхронизация недоступна — сохраняю на устройстве'));
     db.collection('movies').onSnapshot(s=>{
       const live=s.docs.map(x=>x.data());
@@ -272,23 +282,31 @@ function setSync(t){$('sync').textContent=t}
 })();
 
 /* ---------- views ---------- */
-const views=['setup','swipe','final','results'];
-function view(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'setup';return v}
+const views=['login','setup','swipe','final','results'];
+let synced=false;
+function view(){if(!me)return 'login';const h=location.hash.slice(1);return views.includes(h)&&h!=='login'?h:'swipe'}
 function render(){
+  if(me&&!mem(me)&&(synced||!db))me=null; // member removed
   const v=view();
   views.forEach(x=>$('v-'+x).hidden=x!==v);
+  $('nav').hidden=!me;$('meBox').hidden=!me;
+  if(me)$('meName').textContent=mem(me)?.name||'';
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
-  if(me&&!mem(me))me=null;
-  if(!me&&S.members[0])me=S.members[0].id;
-  ({setup:rSetup,swipe:rSwipe,final:rFinal,results:rResults})[v]();
+  ({login:rLogin,setup:rSetup,swipe:rSwipe,final:rFinal,results:rResults})[v]();
 }
+function rLogin(){
+  const n=S.members.map(m=>m.name);
+  $('loginHint').textContent=n.length?'Уже в игре: '+n.join(', ')+'. Введи своё имя, чтобы продолжить.':'';
+}
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('loginName').value.trim().slice(0,24);if(!n){$('loginName').focus();return}
+  let m=S.members.find(x=>x.name.trim().toLowerCase()===n.toLowerCase());
+  if(!m){m={id:'m'+Date.now().toString(36),name:n,r1:{},r2:{}};S.members.push(m);put('members',m)}
+  me=m.id;$('loginName').value='';try{localStorage.setItem(LS+'.me',me)}catch(e){}
+  if(location.hash&&location.hash!=='#swipe')location.hash='swipe';render();
+});
+$('logout').addEventListener('click',()=>{me=null;try{localStorage.removeItem(LS+'.me')}catch(e){};render()});
 addEventListener('hashchange',render);
-
-function whoBar(el,stat){
-  if(!S.members.length){el.innerHTML='<p>Сначала добавьте участников во вкладке <a href="#setup">«Семья и фильмы»</a>.</p>';return}
-  el.innerHTML='<span class="muted">Кто голосует:</span>'+S.members.map(m=>`<button class="chip" data-who="${esc(m.id)}" aria-pressed="${m.id===me}">${esc(m.name)} <span class="muted">${esc(stat(m))}</span></button>`).join('');
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){me=b.dataset.who;saveLocal();render()}});
 
 /* setup */
 function rSetup(){
@@ -297,14 +315,9 @@ function rSetup(){
   $('cFam').textContent=CAT.filter(m=>m.set==='fam').length;
   $('cEpic').textContent=CAT.filter(m=>m.set==='epic').length;
   $('cMine').textContent=S.mine.length;
-  $('cAll').textContent=deck().length;
+  $('cAll').textContent=deck().length;aiShow();
   $('mineList').innerHTML=S.mine.map(m=>`<li><span>${esc(m.t)}${m.y?' ('+esc(m.y)+')':''}${safeUrl(m.u)?` · <a href="${esc(m.u)}" target="_blank" rel="noopener">ссылка</a>`:''}</span><button class="x" data-delmov="${esc(m.id)}">Убрать</button></li>`).join('');
 }
-$('memForm').addEventListener('submit',e=>{
-  e.preventDefault();const n=$('memName').value.trim();if(!n)return;
-  const m={id:'m'+Date.now().toString(36),name:n,r1:{},r2:{}};
-  S.members.push(m);if(!me)me=m.id;$('memName').value='';put('members',m);render();
-});
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-delmem]');
   if(a){const id=a.dataset.delmem;if(a.dataset.sure){S.members=S.members.filter(m=>m.id!==id);del('members',id);render()}else{a.dataset.sure=1;a.textContent='Точно? Голоса пропадут'}}
@@ -364,7 +377,7 @@ function addParsed(items){
     const key=(u||t).toLowerCase();
     if(known.has(key)||known.has(t.toLowerCase()))continue;
     known.add(key);
-    const m={id:'u'+hue(key)+Date.now().toString(36).slice(-4)+n,t,y,u,g:u?new URL(u).hostname.replace(/^www\./,''):'Из заметок',a:'',set:'mine',d:'Из вашего списка.'};
+    const m={id:'u'+hue(key)+Date.now().toString(36).slice(-4)+n,t,y,u,g:u?new URL(u).hostname.replace(/^www\./,''):'Из заметок',a:'',set:'mine',d:''};
     S.mine.push(m);put('movies',m);n++;
   }
   return n;
@@ -381,29 +394,49 @@ $('impFile').addEventListener('change',async e=>{
   $('impMsg').textContent=`Файлов: ${e.target.files.length}, добавлено фильмов: ${n}`;e.target.value='';render();
 });
 
+/* Claude fills descriptions for imported films */
+let sample=null;
+(async()=>{try{sample=await window.claude?.use?.('sample');render()}catch(e){}})();
+function aiShow(){$('aiBtn').hidden=!(sample&&S.mine.some(m=>!m.d))}
+$('aiBtn').addEventListener('click',async()=>{
+  const todo=S.mine.filter(m=>!m.d).slice(0,40);if(!todo.length)return;
+  const b=$('aiBtn');b.disabled=true;b.textContent='Claude думает…';
+  try{
+    const res=await sample.json(`Ты помогаешь семье выбрать фильм. Для каждого фильма из списка (название и/или ссылка на Кинопоиск, IMDb и т.п.) определи, что это за фильм, и верни JSON-массив объектов {"id","t","y","g","a","d"}: id — как во входе; t — название на русском; y — год (число или ""); g — жанр одним-двумя словами; a — возрастной рейтинг вида "12+" или ""; d — описание без спойлеров на русском, одно предложение до 140 символов. Если фильм не узнаёшь — оставь t как есть, остальные поля пустые. Только JSON.\n\n`+JSON.stringify(todo.map(m=>({id:m.id,t:m.t,u:m.u||''}))));
+    let n=0;
+    for(const r of Array.isArray(res)?res:[]){
+      const m=S.mine.find(x=>x.id===r?.id);if(!m)continue;
+      const str=v=>typeof v==='string'||typeof v==='number'?String(v).slice(0,200):'';
+      if(str(r.t))m.t=str(r.t).slice(0,90);if(str(r.y))m.y=str(r.y).slice(0,4);if(str(r.g))m.g=str(r.g).slice(0,30);if(str(r.a))m.a=str(r.a).slice(0,4);if(str(r.d)){m.d=str(r.d);n++}
+      put('movies',m);
+    }
+    $('impMsg').textContent=`Описания добавлены: ${n} из ${todo.length}.`;
+  }catch(e){$('impMsg').textContent=e?.code==='not_granted'?'Claude недоступен на этой странице.':'Не получилось: '+(e?.message||e)}
+  b.disabled=false;b.textContent='Дописать описания с помощью Claude';render();
+});
+
 /* swipe */
 let history=[];
 function rSwipe(){
   const D=deck();
-  whoBar($('whoSwipe'),m=>`${Object.keys(m.r1||{}).filter(id=>D.some(x=>x.id===id)).length}/${D.length}`);
   const area=$('swipeArea'), m=mem(me);
   if(!m){area.innerHTML='';return}
   const left=D.filter(x=>!(x.id in (m.r1||{})));
   const done=D.length-left.length;
   if(!left.length){
-    area.innerHTML=`<div class="done"><h2>${esc(m.name)}, всё просвайпано!</h2><p>Передайте телефон следующему или переходите во <a href="#final">второй тур</a>.</p><button id="undoAll">Вернуть последний фильм</button></div>`;
+    area.innerHTML=`<div class="done"><h2>${esc(m.name)}, всё просвайпано!</h2><p>Передай телефон следующему (кнопка «Сменить» вверху) или переходи во <a href="#final">второй тур</a>.</p><button id="undoAll">Вернуть последний фильм</button></div>`;
     $('undoAll').onclick=undo;return;
   }
   const top=left[0], next=left[1];
   const card=(x,cls)=>`<div class="card ${cls}" style="background:${grad(x)}" ${cls?'aria-hidden="true"':`aria-label="${esc(x.t)}"`}>
-    <div class="big">${esc(x.t)}</div>
     <div class="stamp y">ХОЧУ</div><div class="stamp n">НЕТ</div>
-    <div><span class="tag">${x.set==='fam'?'Семейное':x.set==='epic'?'Эпик':'Мой список'}</span>${x.a?`<span class="tag">${esc(x.a)}</span>`:''}</div>
+    <div class="pic">${poster(x)||`<div class="big">${esc(x.t)}</div>`}</div>
+    <div class="info"><div><span class="tag">${x.set==='fam'?'Семейное':x.set==='epic'?'Эпик':'Мой список'}</span>${x.a?`<span class="tag">${esc(x.a)}</span>`:''}</div>
     <h2>${esc(x.t)}</h2>
     <div class="meta">${[x.y,x.g].filter(Boolean).map(esc).join(' · ')}</div>
-    <p>${esc(x.d)}</p>
+    ${x.d?`<p>${esc(x.d)}</p>`:''}
     ${safeUrl(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Открыть ссылку</a>`:''}
-  </div>`;
+  </div></div>`;
   area.innerHTML=`<div class="bar"><i style="width:${done/D.length*100}%"></i></div>
    <p class="muted" style="text-align:center;margin:0 0 10px">${esc(m.name)}: ${done+1} из ${D.length}</p>
    <div class="deck">${next?card(next,'back'):''}${card(top,'')}</div>
@@ -448,11 +481,10 @@ function finalists(){
 function stars(id,val){return `<div class="stars" role="group" aria-label="Оценка">${[1,2,3,4,5].map(n=>`<button class="${n<=val?'on':''}" data-rate="${esc(id)}" data-n="${n}" aria-label="${n} из 5" aria-pressed="${n===val}">★</button>`).join('')}</div>`}
 function rFinal(){
   const {all,pending}=finalists();
-  whoBar($('whoFinal'),m=>`${all.filter(x=>m.r2?.[x.id]).length}/${all.length}`);
   $('finTitle').textContent=all.length?`Финалистов: ${all.length}`:'Финалистов пока нет';
   $('finSub').textContent=(all.length?'Эти фильмы свайпнули вправо все. Оцените каждый от 1 до 5.':'Сюда попадут фильмы, которые все участники свайпнули вправо.')+(pending?` Ещё ${pending} фильмов ждут чьих-то свайпов.`:'');
   const m=mem(me);
-  $('finList').innerHTML=all.map(x=>`<div class="box"><div class="row"><div class="sw" style="background:${grad(x)}">${esc(String(x.y||''))}</div><div><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">${[x.g,x.a].filter(Boolean).map(esc).join(' · ')}</div></div></div>${m?stars(x.id,m.r2?.[x.id]||0):''}</div>`).join('');
+  $('finList').innerHTML=all.map(x=>`<div class="box"><div class="row"><div class="sw" style="background:${grad(x)}">${poster(x)||esc(String(x.y||''))}</div><div><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">${[x.y,x.g,x.a].filter(Boolean).map(esc).join(' · ')}</div>${x.d?`<p class="desc">${esc(x.d)}</p>`:''}</div></div>${m?stars(x.id,m.r2?.[x.id]||0):''}</div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;const m=mem(me);if(!m)return;m.r2={...m.r2,[b.dataset.rate]:+b.dataset.n};put('members',m);render()});
 
@@ -463,10 +495,10 @@ function rResults(){
   const fully=rows.filter(r=>r.v.length===M.length).length;
   $('resTitle').textContent=rows[0]?.avg?`Сегодня смотрим: ${rows[0].x.t}`:'Итог появится после второго тура';
   $('resSub').textContent=rows.length?`Финалистов ${rows.length}, полностью оценены ${fully}. Средний балл по всем, кто оценил.`:'';
-  $('resList').innerHTML=rows.map((r,i)=>`<div class="box"><div class="row"><span class="rank">${i+1}</span><div><h3 style="font-size:17px">${esc(r.x.t)}</h3><div class="muted">${M.map(m=>esc(m.name)+': '+(m.r2?.[r.x.id]||'—')).join(' · ')}</div></div><span class="score">${r.avg?r.avg.toFixed(1):'—'}</span></div><div class="meter"><i style="width:${r.avg/5*100}%"></i></div></div>`).join('');
+  $('resList').innerHTML=rows.map((r,i)=>`<div class="box"><div class="row"><span class="rank">${i+1}</span><div class="sw" style="background:${grad(r.x)}">${poster(r.x)}</div><div><h3 style="font-size:17px">${esc(r.x.t)}</h3><div class="muted">${M.map(m=>esc(m.name)+': '+(m.r2?.[r.x.id]||'—')).join(' · ')}</div>${r.x.d?`<p class="desc">${esc(r.x.d)}</p>`:''}</div><span class="score">${r.avg?r.avg.toFixed(1):'—'}</span></div><div class="meter"><i style="width:${r.avg/5*100}%"></i></div></div>`).join('');
   $('progList').innerHTML=M.map(m=>{const n=D.filter(x=>x.id in (m.r1||{})).length,y=D.filter(x=>m.r1?.[x.id]===1).length;return `<div class="box"><h3 style="font-size:17px">${esc(m.name)}</h3><div class="muted">Просвайпано ${n} из ${D.length}, «хочу» — ${y}. Оценено финалистов: ${all.filter(x=>m.r2?.[x.id]).length} из ${all.length}</div><div class="meter"><i style="width:${D.length?n/D.length*100:0}%"></i></div></div>`}).join('')||'<p class="muted">Нет участников.</p>';
   const almost=M.length>1?D.filter(x=>{const yes=M.filter(m=>m.r1?.[x.id]===1).length,no=M.filter(m=>m.r1?.[x.id]===0);return yes===M.length-1&&no.length===1}):[];
-  $('almostList').innerHTML=almost.map(x=>{const n=M.find(m=>m.r1?.[x.id]===0);return `<div class="box"><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">Против: ${esc(n.name)}</div></div>`}).join('')||'<p class="muted">Пока нет.</p>';
+  $('almostList').innerHTML=almost.map(x=>{const n=M.find(m=>m.r1?.[x.id]===0);return `<div class="box"><div class="row"><div class="sw" style="background:${grad(x)}">${poster(x)}</div><div><h3 style="font-size:17px">${esc(x.t)}</h3><div class="muted">Против: ${esc(n.name)}</div>${x.d?`<p class="desc">${esc(x.d)}</p>`:''}</div></div></div>`}).join('')||'<p class="muted">Пока нет.</p>';
 }
 
 addEventListener('claude:export',e=>e.detail.setRows?.('#resList',deck().map(x=>({'Фильм':x.t,'Год':x.y||'','Подборка':x.set,...Object.fromEntries(S.members.map(m=>[m.name+' (тур 1)',m.r1?.[x.id]===1?'за':m.r1?.[x.id]===0?'против':'']).concat(S.members.map(m=>[m.name+' (оценка)',m.r2?.[x.id]||''])))}))));

@@ -19,27 +19,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 button.pri{background:var(--acc);color:#2a0a12}
 input,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
 a{color:inherit}
-header{background:var(--band);color:#fff;padding:18px 16px 0}
+header{background:var(--band);color:#fff;padding:8px 12px 0}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 header .wrap{padding:0}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
-header h1{font-size:clamp(24px,5vw,36px)}
-.sync{font-size:13px;opacity:.85}
-nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
-nav a{flex:none;text-decoration:none;padding:12px 16px;border-radius:14px 14px 0 0;font-weight:800;color:#ffd9df}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}.top .flex{flex-wrap:nowrap;gap:6px}
+header h1{font-size:20px}
+.sync{font-size:12px;opacity:.8;white-space:nowrap}
+nav{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:12px 12px 0 0;font-weight:800;font-size:14px;color:#ffd9df}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
-main{padding:22px 0 60px}
+main{padding:10px 0 60px}
 [hidden]{display:none!important}
 .who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .chip{background:var(--card);border:2px solid var(--line);padding:0 16px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .muted{color:var(--mute);font-size:14px}
 /* swipe */
-.deck{position:relative;height:min(72vh,600px);max-width:420px;margin:0 auto}
+.deck{position:relative;height:clamp(340px,calc(100dvh - 215px),600px);max-width:420px;margin:0 auto}
 .card{position:absolute;inset:0;border-radius:24px;overflow:hidden;color:#fff;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(40,0,10,.35);touch-action:none;user-select:none;transition:transform .25s ease}
 .card.drag{transition:none}
 .card.back{transform:scale(.95) translateY(14px);filter:brightness(.8)}
-.pic{flex:1;position:relative;overflow:hidden;min-height:0}.pic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.info{padding:14px 18px 16px;background:rgba(20,0,8,.55)}.card .big{position:absolute;top:18px;left:20px;right:20px;font-family:Unbounded;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.18;word-break:break-word}
+.pic{flex:1;position:relative;overflow:hidden;min-height:0}.pic img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;pointer-events:none}.info{padding:14px 18px 16px;background:rgba(20,0,8,.55)}.card .big{position:absolute;top:18px;left:20px;right:20px;font-family:Unbounded;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.18;word-break:break-word}
 .card h2{font-size:clamp(20px,5vw,26px);margin:6px 0 4px}
 .card .meta{font-weight:800;opacity:.9;margin-bottom:8px}
 .card p{margin:0;font-size:15px;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -47,11 +47,11 @@ main{padding:22px 0 60px}
 .tag{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:6px}
 .stamp{position:absolute;z-index:2;top:28px;font-family:Unbounded;font-size:30px;padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;transform:rotate(-12deg)}
 .stamp.y{left:22px;color:#7dffc0}.stamp.n{right:22px;color:#ffb3bd;transform:rotate(12deg)}
-.acts{display:flex;justify-content:center;gap:18px;margin-top:20px}
-.acts button{width:72px;height:72px;font-size:28px;padding:0}
+.acts{display:flex;justify-content:center;gap:18px;margin-top:10px}
+.acts button{width:62px;height:62px;font-size:26px;padding:0}
 .acts .no{background:var(--no);color:#fff}.acts .yes{background:var(--yes);color:#fff}
 .acts .undo{width:56px;height:56px;font-size:20px;align-self:center}
-.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;max-width:420px;margin:0 auto 14px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;max-width:420px;margin:0 auto 4px}.hint{text-align:center;margin:6px 0 0}@media(max-width:600px){.hint{display:none}.sync{display:none}}header h1{white-space:nowrap}
 .bar i{display:block;height:100%;background:var(--acc)}
 .done{text-align:center;max-width:460px;margin:40px auto}
 .done h2{font-size:28px;margin-bottom:10px}
@@ -60,7 +60,7 @@ main{padding:22px 0 60px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .row{display:flex;gap:12px;align-items:center}
 .sw{width:72px;height:104px;border-radius:10px;flex:none;display:flex;align-items:flex-end;padding:4px;color:#fff;font:800 11px Unbounded;overflow:hidden;position:relative}.sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.desc{font-size:14px;margin:6px 0 0}.row{align-items:flex-start}
-.login{max-width:640px;margin:20px auto}.login input{color:#2a0a12;background:#fff}.out{background:rgba(255,255,255,.18);color:#fff;margin-left:6px}#meBox{font-size:14px}
+.login{max-width:640px;margin:20px auto}.login input{color:#2a0a12;background:#fff}.out{background:rgba(255,255,255,.18);color:#fff;margin-left:6px}#meBox{font-size:13px;white-space:nowrap}#meBox .out{min-height:36px;padding:0 12px}
 .stars{display:flex;gap:2px}
 .stars button{min-height:44px;min-width:40px;padding:0;background:none;font-size:26px;color:var(--line)}
 .stars button.on{color:var(--acc)}
@@ -86,7 +86,7 @@ label.tog input{width:22px;height:22px}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>Киносвайп</h1><div class="flex"><span class="sync" id="sync">Сохранение: только это устройство</span><span id="meBox" hidden>Ты: <b id="meName"></b> <button class="x out" id="logout">Сменить</button></span></div></div>
+  <div class="top"><h1>Киносвайп</h1><div class="flex"><span class="sync" id="sync">● на устройстве</span><span id="meBox" hidden>Ты: <b id="meName"></b> <button class="x out" id="logout">Сменить</button></span></div></div>
   <nav id="nav" hidden>
     <a href="#swipe">Тур 1: свайпы</a>
     <a href="#final">Тур 2: оценки</a>
@@ -258,8 +258,8 @@ function setSync(t){$('sync').textContent=t}
     const c=window.claude; if(!c?.use)return;
     const d=await c.use('db'); if(!d)return;
     db=d;
-    setSync('Синхронизация…');
-    const tmo=setTimeout(()=>setSync('Синхронизация не отвечает — сохраняю на устройстве'),10000);
+    setSync('● синхр…');
+    const tmo=setTimeout(()=>setSync('● на устройстве'),10000);
     let first={};
     const seed=(name,snap)=>{ // migrate local data up if db is empty on first live answer
       if(first[name])return; if(snap.metadata?.fromCache)return; first[name]=1;
@@ -270,8 +270,8 @@ function setSync(t){$('sync').textContent=t}
       if(!live.length&&!s.metadata?.fromCache&&S.members.length){S.members.forEach(m=>put('members',m));return}
       // keep my in-flight edits
       S.members=live.map(m=>{const l=S.members.find(x=>x.id===m.id);return pending['members/'+m.id]&&l?l:{r1:{},r2:{},...m}});
-      synced=true;setSync('Общие голоса: синхронизировано');saveLocal();render();
-    },e=>setSync('Синхронизация недоступна — сохраняю на устройстве'));
+      synced=true;setSync('● общие голоса');saveLocal();render();
+    },e=>setSync('● на устройстве'));
     db.collection('movies').onSnapshot(s=>{
       const live=s.docs.map(x=>x.data());
       if(!live.length&&!s.metadata?.fromCache&&S.mine.length){S.mine.forEach(m=>put('movies',m));return}
@@ -438,10 +438,10 @@ function rSwipe(){
     ${safeUrl(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Открыть ссылку</a>`:''}
   </div></div>`;
   area.innerHTML=`<div class="bar"><i style="width:${done/D.length*100}%"></i></div>
-   <p class="muted" style="text-align:center;margin:0 0 10px">${esc(m.name)}: ${done+1} из ${D.length}</p>
+   <p class="muted" style="text-align:center;margin:0 0 6px;font-size:13px">${esc(m.name)}: ${done+1} из ${D.length}</p>
    <div class="deck">${next?card(next,'back'):''}${card(top,'')}</div>
    <div class="acts"><button class="no" id="bNo" aria-label="Нет">✕</button><button class="undo" id="bUndo" aria-label="Отменить" ${history.length?'':'disabled'}>↶</button><button class="yes" id="bYes" aria-label="Хочу">✓</button></div>
-   <p class="muted" style="text-align:center">Тяните карточку или жмите ← →</p>`;
+   <p class="muted hint">Тяните карточку или жмите ← →</p>`;
   $('bNo').onclick=()=>fly(-1);$('bYes').onclick=()=>fly(1);$('bUndo').onclick=undo;
   drag(area.querySelector('.card:not(.back)'),top.id);
   function fly(dir){

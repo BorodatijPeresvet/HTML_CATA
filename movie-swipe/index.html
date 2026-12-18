@@ -342,7 +342,9 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 const grad=m=>{const h=hue(m.id);return `linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+40)%360} 60% 16%))`};
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
 const POSTERS=new Set('acrossverse aladdin alien aliens arthurxmas avatar avatar3 beauty bigfish bladerunner brat braveheart bttf budapest cheburashka children chocolate christmascarol coco coherence conclave darkknight diehard dragon dragon2025 dune1 dune2 edge elf empire endgame et f1 fifth flow foxx frozen gattaca ghostbusters gladiator godfather greenmile grinch grinch2018 gump hailmary hobbit holiday homealone homealone2 howlcastle hp1 hp3 inception incredibles insideout insideout2 interstellar intouchables irongiant ironyfate ivanvas jaws jurassic kiki klaus kpop kubo kungfu lastsamurai leon lionking lotr1 lotr2 lotr3 loveactually madmax marymax matrix mi8 miracle34 mitty moana mononoke monsters moon moscow muppetcarol narnia nemo nightmarexmas obaa odyssey oz paddington2 paddington3 pirates polar poppins predator prestige raiders ratatouille santaclause secreteyes shawshank shrek sinners songsea soundmusic spiderverse spirited starwars superman t2 t34 terminator thefall titanic topgun totoro toystory toystory3 up walle wicked wilderpeople wildrobot wonderful xmasvacation yolki zootopia zootopia2'.split(' ').filter(Boolean));
-const poster=m=>POSTERS.has(m.id)?`<img src="posters/${esc(m.id)}.jpg" alt="Постер: ${esc(m.t)}" loading="lazy">`:'';
+// built-in films: posters/<id>.jpg; own films: the home server finds one and gives its file name as m.p
+const poster=m=>POSTERS.has(m.id)?`<img src="posters/${esc(m.id)}.jpg" alt="Постер: ${esc(m.t)}" loading="lazy">`
+  :/^[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(m.p||'')?`<img src="mposters/${esc(m.p)}" alt="Постер: ${esc(m.t)}" loading="lazy">`:'';
 
 /* ---------- state ---------- */
 const LS='kinoswipe.v1';

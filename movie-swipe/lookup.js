@@ -28,26 +28,29 @@ const clip = (s, n) => {
 const yearOf = s => (String(s || '').match(/\b(18[89]\d|19\d\d|20\d\d)\b/) || [])[1] || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// Wikimedia limits how fast one address may ask: one request at a time, a short pause between them,
-// and on 429 wait as told (at most 10 s) and try again.
+// Wikimedia limits how fast one address may ask: one request at a time, a second between them,
+// and on 429 wait as told (20 s if not told, at most 60 s) and try again, three times.
+const GAP = 1000;
+const wait429 = r => sleep(Math.min(60, +r.headers.get('retry-after') || 20) * 1000);
 let chain = Promise.resolve();
 function getJSON(url, ms = TIMEOUT) {
   const p = chain.then(async () => {
     for (let attempt = 0; ; attempt++) {
       const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
-      if (r.status === 429 && attempt < 2) { await sleep(Math.min(10, +r.headers.get('retry-after') || 3) * 1000); continue; }
+      if (r.status === 429 && attempt < 3) { await wait429(r); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }
   });
-  chain = p.catch(() => {}).then(() => sleep(200));
+  chain = p.catch(() => {}).then(() => sleep(GAP));
   return p;
 }
 
 async function wikiSummary(lang, title) {
   const s = await getJSON(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
   if (s.type === 'disambiguation') return null;
-  return { t: s.title.replace(/\s*\((?:фильм|мультфильм|film)[^)]*\)$/i, ''), y: yearOf(s.description) || yearOf(s.extract), d: clip(s.extract, 300) };
+  return { t: s.title.replace(/\s*\((?:фильм|мультфильм|film)[^)]*\)$/i, ''), y: yearOf(s.description) || yearOf(s.extract), d: clip(s.extract, 300),
+    img: s.thumbnail?.source || '', page: s.content_urls?.desktop?.page || '', about: `${s.description || ''} ${String(s.extract || '').slice(0, 250)}` };
 }
 
 async function byWikidata(prop, id) {
@@ -56,7 +59,7 @@ async function byWikidata(prop, id) {
   const s = await getJSON(WD + 'action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent(`haswbstatement:${prop}=${id.replace(/[\s"]/g, '')}`));
   const q = s.query?.search?.[0]?.title;
   if (!/^Q\d+$/.test(q || '')) return null;
-  const e = (await getJSON(WD + `action=wbgetentities&ids=${q}&props=labels|descriptions|claims|sitelinks&languages=ru|en&sitefilter=ruwiki`)).entities?.[q];
+  const e = (await getJSON(WD + `action=wbgetentities&ids=${q}&props=labels|descriptions|claims|sitelinks&languages=ru|en&sitefilter=ruwiki|enwiki`)).entities?.[q];
   if (!e) return null;
   const years = (e.claims?.P577 || []).map(c => yearOf(c.mainsnak?.datavalue?.value?.time)).filter(Boolean).sort();
   const out = { t: e.labels?.ru?.value || e.labels?.en?.value || '', y: years[0] || '', d: e.descriptions?.ru?.value || '' };
@@ -65,7 +68,11 @@ async function byWikidata(prop, id) {
     try {
       const w = await wikiSummary('ru', art);
       if (w?.d) out.d = w.d;
+      if (w?.img) out.img = w.img;
     } catch (err) {}
+  }
+  if (!out.img && e.sitelinks?.enwiki?.title) {
+    try { out.img = (await wikiSummary('en', e.sitelinks.enwiki.title))?.img || ''; } catch (err) {}
   }
   return out.t ? out : null;
 }
@@ -110,7 +117,8 @@ async function byPage(u) {
   const y = yearOf((t.match(/\((\d{4})\)/) || [])[1]);
   t = t.replace(/\s*\(\d{4}\)/, '').replace(/\s+[|—–•-]\s+.*$/, '').trim();
   if (!t) return null;
-  return { t: clip(t, 90), y, d: clip(unent(meta('og:description') || meta('description') || ''), 300) };
+  const img = unent(meta('og:image') || '');
+  return { t: clip(t, 90), y, d: clip(unent(meta('og:description') || meta('description') || ''), 300), img: /^https:\/\//i.test(img) ? img : '' };
 }
 
 async function lookup(u) {
@@ -128,10 +136,72 @@ async function lookup(u) {
   }
   else if (wiki && url.pathname.startsWith('/wiki/')) res = await wikiSummary(wiki[1], decodeURIComponent(url.pathname.slice(6)));
   if (!res && !site) res = await byPage(u);
-  if (res) { res = { t: clip(res.t, 90), y: res.y || '', d: res.d || '' }; store?.set(u, res); }
+  if (res) { res = { t: clip(res.t, 90), y: res.y || '', d: res.d || '', img: res.img || '' }; store?.set(u, res); }
   if (cache.size > 500) cache.delete(cache.keys().next().value);
   cache.set(u, res);
   return res;
 }
 
-module.exports = { lookup, setStore: s => { store = s; } };
+// --- posters ---
+const norm = t => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const FILMISH = /фильм|мультфильм|сериал|аниме|film|series/i;
+
+// A film without a link: search Wikipedia for «title year фильм» (ru first, then en with the English title)
+// and take the first article about a film or series of that year (±1) with the same title.
+// Without a year the title must match exactly, so a different film of the same name is less likely.
+async function searchWiki(lang, title, year, series) {
+  const word = lang === 'ru' ? (series ? 'сериал' : 'фильм') : (series ? 'TV series' : 'film');
+  const s = await getJSON(`https://${lang}.wikipedia.org/w/api.php?format=json&action=query&list=search&srlimit=4&srsearch=` +
+    encodeURIComponent(`${title} ${year || ''} ${word}`.replace(/\s+/g, ' ').trim()));
+  const want = norm(title);
+  for (const hit of s.query?.search || []) {
+    const name = norm(hit.title);
+    if (!name || !(name === want || (year && (name.includes(want) || want.includes(name))))) continue;
+    const w = await wikiSummary(lang, hit.title); // a refusal (429) is an error, not "not found"
+    if (!w || !FILMISH.test(w.about)) continue;
+    if (year && ![+year - 1, +year, +year + 1].some(v => w.about.includes(String(v)))) continue;
+    return w;
+  }
+  return null;
+}
+
+// Poster and article for a film {t, o (other titles, « / »), y, u, g}: by its link first, then by titles and year.
+// → {img, page, d}; img may be empty when the article has no picture.
+async function findPoster(m) {
+  if (m.u && /^https:\/\//i.test(m.u)) {
+    const r = await lookup(m.u); // errors go up: the film is tried again later
+    if (r?.img) return { img: r.img, page: '', d: '' };
+  }
+  const titles = [m.t, ...String(m.o || '').split(' / ')].map(x => String(x || '').trim()).filter(Boolean);
+  const series = /сериал/i.test(m.g || '');
+  let found = null;
+  for (const t of titles) if (!found) found = await searchWiki('ru', t, m.y, series);
+  for (const t of titles.filter(x => !/[а-яё]/i.test(x))) if (!found || !found.img) {
+    const w = await searchWiki('en', t, m.y, series);
+    if (w && (!found || w.img)) found = found ? { ...found, img: w.img } : w;
+  }
+  return found ? { img: found.img || '', page: found.page || '', d: found.d || '' } : null;
+}
+
+const IMG = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+// The picture itself: a public https address, an image, at most 2 MB.
+async function downloadImage(u) {
+  const url = await publicUrl(u);
+  const wm = /(^|\.)wikimedia\.org$/.test(url.hostname);
+  const get = async () => {
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'error', signal: AbortSignal.timeout(15000) });
+      if (r.status === 429 && attempt < 3) { await wait429(r); continue; }
+      return r;
+    }
+  };
+  let r;
+  if (wm) { const p = chain.then(get); chain = p.catch(() => {}).then(() => sleep(GAP)); r = await p; } else r = await get();
+  const ext = IMG[(r.headers.get('content-type') || '').split(';')[0].trim()];
+  if (!r.ok || !ext) throw new Error('not an image: ' + r.status);
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 2 * 1024 * 1024) throw new Error('image too large');
+  return { buf, ext };
+}
+
+module.exports = { lookup, findPoster, downloadImage, setStore: s => { store = s; } };

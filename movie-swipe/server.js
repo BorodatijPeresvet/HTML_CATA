@@ -4,16 +4,17 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const { lookup, setStore } = require('./lookup');
+const { lookup, findPoster, downloadImage, setStore } = require('./lookup');
 
 const PORT = +process.env.PORT || 8080;
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DB_FILE = path.join(DATA_DIR, 'kinoswipe.db');
 const OLD_FILE = path.join(DATA_DIR, 'state.json');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json', '.ico': 'image/x-icon' };
+const POSTER_DIR = path.join(DATA_DIR, 'posters'); // posters of the family's own films, served at /mposters/
+const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.js': 'text/javascript', '.json': 'application/json', '.ico': 'image/x-icon' };
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(POSTER_DIR, { recursive: true });
 const db = new DatabaseSync(DB_FILE);
 db.exec(`
   PRAGMA journal_mode = WAL;
@@ -37,10 +38,22 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS lookups (       -- films found by link, so a link is looked up once
     url      TEXT PRIMARY KEY,
-    data     TEXT NOT NULL,                  -- {t, y, d}
+    data     TEXT NOT NULL,                  -- {t, y, d, img}
     found_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+  CREATE TABLE IF NOT EXISTS posters (       -- one row per own film once its poster was looked for
+    movie_id TEXT PRIMARY KEY,
+    status   TEXT NOT NULL,                  -- ok | none (nothing found) | error (try again on restart)
+    file     TEXT NOT NULL DEFAULT '',       -- in /data/posters
+    source   TEXT NOT NULL DEFAULT '',       -- where the picture came from
+    page     TEXT NOT NULL DEFAULT '',       -- the Wikipedia article found for the film
+    extract  TEXT NOT NULL DEFAULT '',       -- its first lines: the description when the film has none
+    tried_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
+for (const col of ['page', 'extract']) { // databases made before these columns
+  try { db.exec(`ALTER TABLE posters ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`); } catch (e) {}
+}
 
 const q = {
   movies: db.prepare('SELECT data FROM movies ORDER BY added_at, id'),
@@ -54,6 +67,14 @@ const q = {
     ON CONFLICT(id) DO UPDATE SET name = excluded.name, data = excluded.data, updated_at = datetime('now')`),
   delMovie: db.prepare('DELETE FROM movies WHERE id = ?'),
   delMember: db.prepare('DELETE FROM members WHERE id = ?'),
+  movie: db.prepare('SELECT data FROM movies WHERE id = ?'),
+  posterInfo: db.prepare("SELECT movie_id, status, file, page, extract FROM posters WHERE status IN ('ok', 'none')"),
+  getPoster: db.prepare('SELECT status, file FROM posters WHERE movie_id = ?'),
+  setPoster: db.prepare(`INSERT INTO posters (movie_id, status, file, source, page, extract) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(movie_id) DO UPDATE SET status = excluded.status, file = excluded.file, source = excluded.source,
+      page = excluded.page, extract = excluded.extract, tried_at = datetime('now')`),
+  delPoster: db.prepare('DELETE FROM posters WHERE movie_id = ?'),
+  needPoster: db.prepare("SELECT id FROM movies WHERE id NOT IN (SELECT movie_id FROM posters WHERE status IN ('ok', 'none')) ORDER BY added_at, id"),
 };
 
 {
@@ -68,6 +89,59 @@ const rev = () => meta('rev', 0);
 const bump = () => { const r = rev() + 1; q.setMeta.run('rev', JSON.stringify(r)); return r; };
 
 function putMovie(m) { q.putMovie.run(m.id, str(m.t), str(m.y), str(m.u), str(m.g), str(m.d), JSON.stringify(m)); }
+// --- posters of own films: looked for one at a time in the background ---
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const posterQueue = new Set();
+const posterTries = new Map(); // id -> failed attempts in this run
+let postersRunning = false, postersNew = false, lastBump = 0;
+function tellClients() { postersNew = false; lastBump = Date.now(); bump(); } // pages re-read the state on a new rev
+function wantPoster(id) { posterQueue.add(id); runPosters(); }
+async function runPosters() {
+  if (postersRunning) return;
+  postersRunning = true;
+  try {
+    while (posterQueue.size) {
+      const id = posterQueue.values().next().value; posterQueue.delete(id);
+      const row = q.movie.get(id);
+      if (!row || ['ok', 'none'].includes(q.getPoster.get(id)?.status)) continue;
+      const m = JSON.parse(row.data);
+      try {
+        const f = await findPoster(m);
+        if (!f?.img) {
+          q.setPoster.run(id, 'none', '', '', f?.page || '', f?.d || '');
+          if (f?.page) postersNew = true;
+          console.log(f ? 'No poster, article found:' : 'Not found:', m.t, m.y || '');
+          continue;
+        }
+        const { buf, ext } = await downloadImage(f.img);
+        if (!q.movie.get(id)) continue; // deleted meanwhile
+        const file = `${id}.${ext}`, tmp = path.join(POSTER_DIR, file + '.tmp');
+        fs.writeFileSync(tmp, buf); fs.renameSync(tmp, path.join(POSTER_DIR, file));
+        q.setPoster.run(id, 'ok', file, f.img, f.page, f.d);
+        postersNew = true;
+        console.log('Poster:', m.t, m.y || '');
+      } catch (e) {
+        const n = (posterTries.get(id) || 0) + 1;
+        posterTries.set(id, n);
+        q.setPoster.run(id, 'error', '', '', '', '');
+        console.warn(`Poster failed (${n}/3):`, m.t, e.message);
+        if (n < 3) setTimeout(() => wantPoster(id), 30000); // Wikipedia may be busy: later, at the end of the queue
+      }
+      // during a long run the pages are told at most every 15 s, so a card does not jump under a finger
+      if (postersNew && Date.now() - lastBump > 15000) tellClients();
+      await sleep(300);
+    }
+  } finally {
+    postersRunning = false;
+    if (postersNew) tellClients();
+  }
+}
+function dropPoster(id) {
+  const r = q.getPoster.get(id);
+  if (r?.file) fs.rmSync(path.join(POSTER_DIR, r.file), { force: true });
+  q.delPoster.run(id);
+}
+
 function putMember(m) { q.putMember.run(m.id, str(m.name), JSON.stringify(m)); }
 
 // One-time move from the old JSON file.
@@ -109,10 +183,18 @@ http.createServer(async (req, res) => {
   const p = decodeURIComponent(url.pathname);
   try {
     if (p === '/api/state' && req.method === 'GET') {
+      const found = new Map(q.posterInfo.all().map(r => [r.movie_id, r]));
+      const withFound = m => { // what the server found on Wikipedia: poster file, and the article when the film has no link or text
+        const f = found.get(m.id);
+        if (f?.status === 'ok') m.p = f.file; else delete m.p;
+        if (f?.page && !m.u) m.u = f.page;
+        if (f?.extract && !m.d) m.d = f.extract;
+        return m;
+      };
       return send(res, 200, {
         rev: rev(),
         members: q.members.all().map(r => JSON.parse(r.data)),
-        movies: q.movies.all().map(r => JSON.parse(r.data)),
+        movies: q.movies.all().map(r => withFound(JSON.parse(r.data))),
         settings: meta('settings', null),
       });
     }
@@ -123,10 +205,12 @@ http.createServer(async (req, res) => {
         const body = await readBody(req);
         if (!body || typeof body !== 'object' || body.id !== id) return send(res, 400, { error: 'bad body' });
         (kind === 'movies' ? putMovie : putMember)(body);
+        if (kind === 'movies') wantPoster(id);
         return send(res, 200, { ok: true, rev: bump() });
       }
       if (req.method === 'DELETE') {
         (kind === 'movies' ? q.delMovie : q.delMember).run(id);
+        if (kind === 'movies') dropPoster(id);
         return send(res, 200, { ok: true, rev: bump() });
       }
     }
@@ -150,15 +234,20 @@ http.createServer(async (req, res) => {
 
     // static files
     const rel = p === '/' ? 'index.html' : p.replace(/^\/+/, '');
-    if (!/^(index\.html|posters\/[A-Za-z0-9_-]+\.jpg)$/.test(rel)) return send(res, 404, 'Not found', 'text/plain');
-    fs.readFile(path.join(ROOT, rel), (err, buf) => {
+    const own = /^mposters\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(rel); // posters of own films, from the data folder
+    if (!own && !/^(index\.html|posters\/[A-Za-z0-9_-]+\.jpg)$/.test(rel)) return send(res, 404, 'Not found', 'text/plain');
+    fs.readFile(own ? path.join(POSTER_DIR, rel.slice(9)) : path.join(ROOT, rel), (err, buf) => {
       if (err) return send(res, 404, 'Not found', 'text/plain');
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': rel.startsWith('posters/') ? 'public, max-age=604800' : 'no-cache' });
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': /^m?posters\//.test(rel) ? 'public, max-age=604800' : 'no-cache' });
       res.end(buf);
     });
   } catch (e) {
     send(res, 400, { error: String(e.message || e) });
   }
-}).listen(PORT, () => console.log(`Kinoswipe on :${PORT}, data in ${DB_FILE}`));
+}).listen(PORT, () => {
+  console.log(`Kinoswipe on :${PORT}, data in ${DB_FILE}`);
+  const todo = q.needPoster.all();
+  if (todo.length) { console.log(`Looking for ${todo.length} posters`); todo.forEach(r => posterQueue.add(r.id)); runPosters(); }
+});
 
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { db.close(); } catch (_) {} process.exit(0); });

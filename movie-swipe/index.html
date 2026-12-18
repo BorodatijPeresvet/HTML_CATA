@@ -124,6 +124,10 @@ label.tog input{width:22px;height:22px}
       <h3>Какие подборки в игре</h3>
       <label class="tog"><input type="checkbox" id="setFam" checked> Семейная подборка <span class="muted" id="cFam"></span></label>
       <label class="tog"><input type="checkbox" id="setEpic" checked> Самые эпичные фильмы <span class="muted" id="cEpic"></span></label>
+      <label class="tog"><input type="checkbox" id="setNew" checked> Лучшие новинки 2024–2026 <span class="muted" id="cNew"></span></label>
+      <label class="tog"><input type="checkbox" id="setClassic" checked> Классика: Терминатор и компания <span class="muted" id="cClassic"></span></label>
+      <label class="tog"><input type="checkbox" id="setGems" checked> Скрытые шедевры <span class="muted" id="cGems"></span></label>
+      <label class="tog"><input type="checkbox" id="setXmas" checked> Рождество и Новый год <span class="muted" id="cXmas"></span></label>
       <label class="tog"><input type="checkbox" id="setMine" checked> Мои ссылки и заметки <span class="muted" id="cMine"></span></label>
       <p class="muted">Всего в колоде: <b id="cAll"></b></p>
     </div>
@@ -220,42 +224,155 @@ const CAT = [
  ['topgun','Топ Ган: Мэверик',2022,'Боевик','12+','epic','Легендарный пилот готовит молодых асов к невозможной миссии.'],
  ['matrix','Матрица',1999,'Фантастика','16+','epic','Хакер Нео узнаёт, что мир — симуляция.'],
  ['lastsamurai','Последний самурай',2003,'История','16+','epic','Американский офицер в Японии переходит на сторону самураев.'],
- ['t34','Т-34',2018,'Военный','12+','epic','Советский танкист устраивает побег из плена на танке.']
+ ['t34','Т-34',2018,'Военный','12+','epic','Советский танкист устраивает побег из плена на танке.'],
+ // new 2024–2026
+ ['odyssey','Одиссея',2026,'Приключения','16+','new','Нолан экранизирует Гомера: Одиссей десять лет пробивается домой после Троянской войны.'],
+ ['hailmary','Проект «Конец света»',2026,'Фантастика','12+','new','Учитель просыпается один на корабле у чужой звезды и должен спасти Землю — с неожиданным напарником.'],
+ ['flow','Поток',2024,'Мультфильм','6+','new','Кот спасается от великого потопа на лодке вместе с другими зверями. Без единого слова, «Оскар».'],
+ ['kpop','Кей-поп-охотницы на демонов',2025,'Мультфильм','12+','new','Знаменитая девчачья группа по ночам защищает фанатов от демонов. Главный мульт-хит 2025-го.'],
+ ['wicked','Злая',2024,'Мюзикл','12+','new','Предыстория «Волшебника страны Оз»: как зеленокожая Эльфаба стала Злой ведьмой Запада.'],
+ ['zootopia2','Зверополис 2',2025,'Мультфильм','6+','new','Джуди и Ник снова в деле — теперь в погоне за загадочной змеёй.'],
+ ['avatar3','Аватар: Пламя и пепел',2025,'Фантастика','12+','new','Семья Салли сталкивается с огненным племенем На’ви.'],
+ ['paddington3','Паддингтон в Перу',2025,'Семейный','6+','new','Медвежонок с семьёй Браун отправляется в джунгли искать тётю Люси.'],
+ ['dragon2025','Как приручить дракона',2025,'Фэнтези','12+','new','Игровой ремейк истории Иккинга и Беззубика.'],
+ ['f1','F1',2025,'Спорт','16+','new','Ветеран-гонщик возвращается в «Формулу-1», чтобы спасти слабую команду.'],
+ ['superman','Супермен',2025,'Фантастика','12+','new','Новый, светлый Супермен Джеймса Ганна — и пёс Крипто.'],
+ ['mi8','Миссия невыполнима: Финальная расплата',2025,'Боевик','16+','new','Итан Хант против искусственного интеллекта, захватившего мир.'],
+ ['conclave','Конклав',2024,'Триллер','16+','new','Выборы нового Папы Римского превращаются в детектив с интригами.'],
+ ['sinners','Грешники',2025,'Хоррор','18+','new','Братья-близнецы открывают блюзовый клуб на Юге 1930-х, а ночью приходят вампиры.'],
+ ['obaa','Битва за битвой',2025,'Боевик','18+','new','Бывший радикал спустя годы бросается спасать дочь. Фильм Пола Томаса Андерсона.'],
+ // classics
+ ['terminator','Терминатор',1984,'Фантастика','16+','classic','Из будущего прибывает киборг-убийца, чтобы уничтожить мать будущего лидера сопротивления.'],
+ ['t2','Терминатор 2: Судный день',1991,'Фантастика','16+','classic','Теперь Терминатор защищает юного Джона Коннора от жидкого металла T-1000.'],
+ ['empire','Звёздные войны: Империя наносит ответный удар',1980,'Космос','6+','classic','Люк учится у Йоды, а Вейдер раскрывает главную тайну саги.'],
+ ['raiders','Индиана Джонс: В поисках утраченного ковчега',1981,'Приключения','12+','classic','Археолог в шляпе опережает нацистов в охоте за Ковчегом Завета.'],
+ ['et','Инопланетянин',1982,'Семейный','0+','classic','Мальчик прячет дома потерявшегося пришельца и помогает ему «позвонить домой».'],
+ ['jaws','Челюсти',1975,'Триллер','16+','classic','Курортный городок атакует огромная белая акула.'],
+ ['alien','Чужой',1979,'Хоррор','18+','classic','Экипаж грузового корабля сталкивается с идеальным хищником.'],
+ ['aliens','Чужие',1986,'Боевик','18+','classic','Рипли возвращается на планету — теперь с отрядом морпехов.'],
+ ['predator','Хищник',1987,'Боевик','18+','classic','Отряд спецназа в джунглях становится добычей невидимого охотника.'],
+ ['diehard','Крепкий орешек',1988,'Боевик','18+','classic','Коп в одной майке против банды террористов в небоскрёбе.'],
+ ['ghostbusters','Охотники за привидениями',1984,'Комедия','12+','classic','Трое учёных открывают в Нью-Йорке бизнес по ловле призраков.'],
+ ['bladerunner','Бегущий по лезвию',1982,'Фантастика','16+','classic','Детектив охотится на беглых андроидов в дождливом Лос-Анджелесе 2019-го.'],
+ ['godfather','Крёстный отец',1972,'Драма','18+','classic','Сага о мафиозной семье Корлеоне и о том, как сын становится доном.'],
+ ['shawshank','Побег из Шоушенка',1994,'Драма','16+','classic','Невиновный банкир двадцать лет в тюрьме не теряет надежды.'],
+ ['gump','Форрест Гамп',1994,'Драма','12+','classic','Простодушный Форрест случайно проходит через всю историю Америки.'],
+ ['greenmile','Зелёная миля',1999,'Драма','16+','classic','Надзиратель встречает в камере смертников великана с чудесным даром.'],
+ ['leon','Леон',1994,'Боевик','18+','classic','Наёмный убийца берёт под крыло девочку, у которой убили семью.'],
+ ['fifth','Пятый элемент',1997,'Фантастика','16+','classic','Таксист из будущего и загадочная Лилу спасают Вселенную.'],
+ ['ivanvas','Иван Васильевич меняет профессию',1973,'Комедия','0+','classic','Машина времени меняет местами управдома и Ивана Грозного.'],
+ ['moscow','Москва слезам не верит',1979,'Драма','12+','classic','Три подруги приезжают покорять Москву. «Оскар» за лучший иностранный фильм.'],
+ ['brat','Брат',1997,'Криминал','18+','classic','Демобилизованный Данила приезжает в Петербург к старшему брату.'],
+ // hidden gems
+ ['irongiant','Стальной гигант',1999,'Мультфильм','6+','gems','Мальчик дружит с огромным роботом, упавшим с неба, пока армия его ищет.'],
+ ['kubo','Кубо. Легенда о самурае',2016,'Мультфильм','12+','gems','Мальчик с волшебным сямисэном ищет доспехи отца. Потрясающая кукольная анимация.'],
+ ['songsea','Песнь моря',2014,'Мультфильм','6+','gems','Брат и сестра-шелки пробираются домой через мир ирландских легенд.'],
+ ['marymax','Мэри и Макс',2009,'Мультфильм','12+','gems','Двадцатилетняя переписка одинокой девочки из Австралии и нью-йоркца с синдромом Аспергера.'],
+ ['foxx','Бесподобный мистер Фокс',2009,'Мультфильм','6+','gems','Лис-авантюрист затевает последнее ограбление трёх злобных фермеров. Уэс Андерсон.'],
+ ['wilderpeople','Охота на дикарей',2016,'Комедия','12+','gems','Трудный подросток и ворчливый дядюшка сбегают в новозеландские леса.'],
+ ['mitty','Невероятная жизнь Уолтера Митти',2013,'Приключения','12+','gems','Мечтатель из фотоархива журнала наконец отправляется в настоящее путешествие.'],
+ ['bigfish','Крупная рыба',2003,'Сказка','12+','gems','Сын пытается понять, где правда в небылицах своего отца. Тим Бёртон.'],
+ ['budapest','Отель «Гранд Будапешт»',2014,'Комедия','16+','gems','Консьерж легендарного отеля и его юный помощник ввязываются в погоню за картиной.'],
+ ['intouchables','1+1',2011,'Комедия','16+','gems','Парализованный аристократ нанимает в сиделки парня из пригорода.'],
+ ['gattaca','Гаттака',1997,'Фантастика','12+','gems','В мире генетических «идеальных» людей обычный парень мечтает о космосе.'],
+ ['moon','Луна 2112',2009,'Фантастика','16+','gems','Одинокий работник лунной станции перед возвращением домой узнаёт страшную правду.'],
+ ['edge','Грань будущего',2014,'Фантастика','12+','gems','Солдат снова и снова проживает один и тот же день битвы с пришельцами.'],
+ ['prestige','Престиж',2006,'Триллер','16+','gems','Два фокусника викторианского Лондона ведут смертельную дуэль трюков.'],
+ ['children','Дитя человеческое',2006,'Фантастика','18+','gems','Мир, где уже 18 лет не рождаются дети, — и вдруг беременная девушка.'],
+ ['secreteyes','Тайна в его глазах',2009,'Детектив','18+','gems','Аргентинский следователь спустя 25 лет возвращается к нераскрытому делу.'],
+ ['thefall','Запределье',2006,'Фэнтези','16+','gems','Каскадёр в больнице рассказывает девочке сказку — и она оживает в невероятных пейзажах.'],
+ ['coherence','Связь',2013,'Фантастика','16+','gems','Ужин друзей в ночь пролёта кометы превращается в головоломку параллельных миров.'],
+ // IMDb top family
+ ['monsters','Корпорация монстров',2001,'Мультфильм','0+','fam','Монстры пугают детей ради энергии — пока к ним в мир не попадает маленькая девочка Бу.'],
+ ['toystory3','История игрушек: Большой побег',2010,'Мультфильм','0+','fam','Энди уезжает в колледж, а игрушки попадают в детский сад с тёмными тайнами.'],
+ ['acrossverse','Человек-паук: Паутина вселенных',2023,'Мультфильм','6+','fam','Майлз Моралес мчится по мультивселенной и спорит с целым обществом Людей-пауков.'],
+ ['oz','Волшебник страны Оз',1939,'Сказка','0+','fam','Дороти, ураган и дорога из жёлтого кирпича. Классика всех классик.'],
+ ['poppins','Мэри Поппинс',1964,'Мюзикл','0+','fam','Волшебная няня прилетает на зонтике и переворачивает жизнь лондонской семьи.'],
+ ['soundmusic','Звуки музыки',1965,'Мюзикл','0+','fam','Послушница становится гувернанткой семерых детей капитана фон Траппа.'],
+ ['hp3','Гарри Поттер и узник Азкабана',2004,'Фэнтези','12+','fam','Из тюрьмы сбегает опасный Сириус Блэк — и, кажется, он идёт за Гарри.'],
+ ['kiki','Ведьмина служба доставки',1989,'Аниме','0+','fam','Юная ведьма Кики открывает службу доставки на метле в приморском городке.'],
+ ['mononoke','Принцесса Мононоке',1997,'Аниме','12+','fam','Юный принц оказывается между людьми и богами леса в эпической войне.'],
+ ['beauty','Красавица и чудовище',1991,'Мультфильм','0+','fam','Белль оказывается в замке заколдованного принца. Классика Disney.'],
+ ['aladdin','Аладдин',1992,'Мультфильм','0+','fam','Уличный воришка, волшебная лампа и самый болтливый Джинн.'],
+ // christmas
+ ['homealone2','Один дома 2: Затерянный в Нью-Йорке',1992,'Комедия','0+','xmas','Кевин снова один — теперь в Нью-Йорке, и снова те же грабители.'],
+ ['klaus','Клаус',2019,'Мультфильм','6+','xmas','Ленивый почтальон и одинокий плотник на краю света придумывают Санта-Клауса.'],
+ ['wonderful','Эта замечательная жизнь',1946,'Драма','0+','xmas','Ангел показывает отчаявшемуся Джорджу, каким был бы мир без него.'],
+ ['polar','Полярный экспресс',2004,'Мультфильм','0+','xmas','В сочельник к дому мальчика подъезжает волшебный поезд на Северный полюс.'],
+ ['elf','Эльф',2003,'Комедия','6+','xmas','Человек, выросший у эльфов Санты, отправляется в Нью-Йорк искать отца.'],
+ ['grinch','Гринч — похититель Рождества',2000,'Сказка','6+','xmas','Зелёный ворчун решает украсть Рождество у жителей Ктоградa.'],
+ ['grinch2018','Гринч',2018,'Мультфильм','0+','xmas','Мультверсия истории о ворчуне, который ненавидит Рождество.'],
+ ['christmascarol','Рождественская история',2009,'Мультфильм','12+','xmas','Скрягу Скруджа в сочельник навещают три духа.'],
+ ['muppetcarol','Рождественская сказка Маппетов',1992,'Мюзикл','0+','xmas','Диккенс в исполнении Маппетов и Майкла Кейна.'],
+ ['miracle34','Чудо на 34-й улице',1994,'Семейный','0+','xmas','Девочка не верит в Санту — пока не встречает дедушку из универмага.'],
+ ['nightmarexmas','Кошмар перед Рождеством',1993,'Мультфильм','12+','xmas','Король Хэллоуина Джек решает устроить своё Рождество.'],
+ ['arthurxmas','Секретная служба Санта-Клауса',2011,'Мультфильм','0+','xmas','Неуклюжий сын Санты спасает один забытый подарок.'],
+ ['santaclause','Санта Клаус',1994,'Комедия','0+','xmas','Отец случайно надевает костюм Санты и становится им навсегда.'],
+ ['ironyfate','Ирония судьбы, или С лёгким паром!',1975,'Комедия','12+','xmas','После бани в Новый год Женя оказывается в Ленинграде — в чужой квартире по своему адресу.'],
+ ['yolki','Ёлки',2010,'Комедия','12+','xmas','Новогодние истории по всей России, связанные теорией шести рукопожатий.'],
+ ['loveactually','Реальная любовь',2003,'Мелодрама','16+','xmas','Десять историй любви в Лондоне за пять недель до Рождества.'],
+ ['xmasvacation','Рождественские каникулы',1989,'Комедия','12+','xmas','Кларк Гризвольд мечтает об идеальном семейном Рождестве. Что может пойти не так?'],
+ ['holiday','Отпуск по обмену',2006,'Мелодрама','16+','xmas','Две женщины из Лондона и Лос-Анджелеса меняются домами на праздники.']
 ].map(([id,t,y,g,a,set,d])=>({id,t,y,g,a,set,d}));
+const SETS={fam:'Семейное',epic:'Эпик',new:'Новинка',classic:'Классика',gems:'Скрытый шедевр',xmas:'Рождество',mine:'Мой список'};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const grad=m=>{const h=hue(m.id);return `linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+40)%360} 60% 16%))`};
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
-const POSTERS=new Set('avatar braveheart bttf cheburashka chocolate coco darkknight dragon dune1 dune2 endgame frozen gladiator hobbit homealone howlcastle hp1 inception incredibles insideout insideout2 interstellar jurassic kungfu lastsamurai lionking lotr1 lotr2 lotr3 madmax matrix moana narnia nemo paddington2 pirates ratatouille shrek spiderverse spirited starwars t34 titanic topgun totoro toystory up walle wildrobot zootopia'.split(' ').filter(Boolean));
+const POSTERS=new Set('acrossverse aladdin alien aliens arthurxmas avatar avatar3 beauty bigfish bladerunner brat braveheart bttf budapest cheburashka children chocolate christmascarol coco coherence conclave darkknight diehard dragon dragon2025 dune1 dune2 edge elf empire endgame et f1 fifth flow foxx frozen gattaca ghostbusters gladiator godfather greenmile grinch grinch2018 gump hailmary hobbit holiday homealone homealone2 howlcastle hp1 hp3 inception incredibles insideout insideout2 interstellar intouchables irongiant ironyfate ivanvas jaws jurassic kiki klaus kpop kubo kungfu lastsamurai leon lionking lotr1 lotr2 lotr3 loveactually madmax marymax matrix mi8 miracle34 mitty moana mononoke monsters moon moscow muppetcarol narnia nemo nightmarexmas obaa odyssey oz paddington2 paddington3 pirates polar poppins predator prestige raiders ratatouille santaclause secreteyes shawshank shrek sinners songsea soundmusic spiderverse spirited starwars superman t2 t34 terminator thefall titanic topgun totoro toystory toystory3 up walle wicked wilderpeople wildrobot wonderful xmasvacation yolki zootopia zootopia2'.split(' ').filter(Boolean));
 const poster=m=>POSTERS.has(m.id)?`<img src="posters/${esc(m.id)}.jpg" alt="Постер: ${esc(m.t)}" loading="lazy">`:'';
 
 /* ---------- state ---------- */
 const LS='kinoswipe.v1';
-let S={members:[],mine:[],settings:{fam:true,epic:true,mine:true}};
+const DEF={fam:true,epic:true,new:true,classic:true,gems:true,xmas:true,mine:true};
+let S={members:[],mine:[],settings:{...DEF}};
 let me=null, db=null;
-try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)S=Object.assign(S,o);me=localStorage.getItem(LS+'.me')}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S=Object.assign(S,o);S.settings={...DEF,...o.settings}}me=localStorage.getItem(LS+'.me')}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S));if(me)localStorage.setItem(LS+'.me',me)}catch(e){}};
 
-const deck=()=>[...CAT.filter(m=>S.settings[m.set]),...(S.settings.mine?S.mine:[])];
+const mix=id=>{let h=7;for(const c of id)h=(h*131+c.charCodeAt(0))%1000003;return h};
+const deck=()=>[...(S.settings.mine?S.mine:[]),...CAT.filter(m=>S.settings[m.set]).sort((a,b)=>mix(a.id)-mix(b.id))];
 const mem=id=>S.members.find(m=>m.id===id);
 
 /* ---------- db sync (optional) ---------- */
 const pending={};
+let home=false; // true when served by the home server (server.js)
 function put(kind,obj){ // kind: members | movies | settings
   saveLocal();
+  if(home){const path=kind==='settings'?'settings':kind+'/'+obj.id;clearTimeout(pending[path]);
+    pending[path]=setTimeout(()=>fetch('api/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}).then(r=>{if(!r.ok)throw new Error(r.status);delete pending[path]}).catch(e=>{delete pending[path];setSync('● ошибка сохранения')}),300);return}
   if(!db)return;
   const path=kind==='settings'?'settings/main':kind+'/'+obj.id;
   clearTimeout(pending[path]);
   pending[path]=setTimeout(()=>db.doc(path).set(JSON.parse(JSON.stringify(obj))).catch(e=>setSync('Ошибка сохранения: '+e.message)),400);
 }
-function del(kind,id){saveLocal();if(db)db.doc(kind+'/'+id).delete().catch(()=>{})}
+function del(kind,id){saveLocal();if(home){fetch('api/'+kind+'/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});return}if(db)db.doc(kind+'/'+id).delete().catch(()=>{})}
 function setSync(t){$('sync').textContent=t}
 
+async function homeSync(){
+  let rev=-1,first=true;
+  const pull=async()=>{
+    try{
+      const r=await fetch('api/state',{cache:'no-store'});if(!r.ok)throw 0;
+      const d=await r.json();home=true;
+      if(first){first=false;
+        if(!d.members.length&&!d.movies.length){S.members.forEach(m=>put('members',m));S.mine.forEach(m=>put('movies',m));put('settings',S.settings);rev=d.rev;synced=true;setSync('● общие голоса');render();return}
+      }
+      if(d.rev===rev)return;rev=d.rev;
+      S.members=d.members.map(m=>{const l=S.members.find(x=>x.id===m.id);return pending['members/'+m.id]&&l?l:{r1:{},r2:{},...m}});
+      S.mine=d.movies;if(d.settings)S.settings={...DEF,...d.settings};
+      synced=true;setSync('● общие голоса');saveLocal();render();
+    }catch(e){if(home)setSync('● нет связи с сервером')}
+  };
+  await pull();
+  if(home)setInterval(()=>{if(!document.hidden)pull()},3000);
+  addEventListener('visibilitychange',()=>{if(!document.hidden&&home)pull()});
+}
 (async()=>{
   try{
-    const c=window.claude; if(!c?.use)return;
+    const c=window.claude; if(!c?.use){if(/^https?:$/.test(location.protocol))homeSync();return}
     const d=await c.use('db'); if(!d)return;
     db=d;
     setSync('● синхр…');
@@ -311,8 +428,7 @@ addEventListener('hashchange',render);
 /* setup */
 function rSetup(){
   $('memList').innerHTML=S.members.map(m=>`<li><span>${esc(m.name)}</span><button class="x" data-delmem="${esc(m.id)}">Убрать</button></li>`).join('')||'<li class="muted">Пока никого</li>';
-  $('setFam').checked=S.settings.fam;$('setEpic').checked=S.settings.epic;$('setMine').checked=S.settings.mine;
-  $('cFam').textContent=CAT.filter(m=>m.set==='fam').length;
+  KEYS.forEach(k=>{$('set'+k).checked=S.settings[k.toLowerCase()]!==false;if(k!=='Mine')$('c'+k).textContent=CAT.filter(m=>m.set===k.toLowerCase()).length});
   $('cEpic').textContent=CAT.filter(m=>m.set==='epic').length;
   $('cMine').textContent=S.mine.length;
   $('cAll').textContent=deck().length;aiShow();
@@ -324,7 +440,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-delmov]');
   if(b){const id=b.dataset.delmov;S.mine=S.mine.filter(m=>m.id!==id);del('movies',id);render()}
 });
-['Fam','Epic','Mine'].forEach(k=>$('set'+k).addEventListener('change',e=>{S.settings[k.toLowerCase()]=e.target.checked;put('settings',S.settings);render()}));
+const KEYS=['Fam','Epic','New','Classic','Gems','Xmas','Mine'];
+KEYS.forEach(k=>$('set'+k).addEventListener('change',e=>{S.settings[k.toLowerCase()]=e.target.checked;put('settings',S.settings);render()}));
 
 /* import */
 function titleFromUrl(u){
@@ -431,7 +548,7 @@ function rSwipe(){
   const card=(x,cls)=>`<div class="card ${cls}" style="background:${grad(x)}" ${cls?'aria-hidden="true"':`aria-label="${esc(x.t)}"`}>
     <div class="stamp y">ХОЧУ</div><div class="stamp n">НЕТ</div>
     <div class="pic">${poster(x)||`<div class="big">${esc(x.t)}</div>`}</div>
-    <div class="info"><div><span class="tag">${x.set==='fam'?'Семейное':x.set==='epic'?'Эпик':'Мой список'}</span>${x.a?`<span class="tag">${esc(x.a)}</span>`:''}</div>
+    <div class="info"><div><span class="tag">${SETS[x.set]||''}</span>${x.a?`<span class="tag">${esc(x.a)}</span>`:''}</div>
     <h2>${esc(x.t)}</h2>
     <div class="meta">${[x.y,x.g].filter(Boolean).map(esc).join(' · ')}</div>
     ${x.d?`<p>${esc(x.d)}</p>`:''}

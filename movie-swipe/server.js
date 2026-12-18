@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
+const { lookup, setStore } = require('./lookup');
 
 const PORT = +process.env.PORT || 8080;
 const ROOT = __dirname;
@@ -34,6 +35,11 @@ db.exec(`
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS lookups (       -- films found by link, so a link is looked up once
+    url      TEXT PRIMARY KEY,
+    data     TEXT NOT NULL,                  -- {t, y, d}
+    found_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 const q = {
@@ -49,6 +55,12 @@ const q = {
   delMovie: db.prepare('DELETE FROM movies WHERE id = ?'),
   delMember: db.prepare('DELETE FROM members WHERE id = ?'),
 };
+
+{
+  const get = db.prepare('SELECT data FROM lookups WHERE url = ?');
+  const set = db.prepare('INSERT OR REPLACE INTO lookups (url, data) VALUES (?, ?)');
+  setStore({ get: u => { const r = get.get(u); return r ? JSON.parse(r.data) : null; }, set: (u, r) => set.run(u, JSON.stringify(r)) });
+}
 
 const str = v => (v == null ? '' : String(v));
 const meta = (k, fallback) => { const r = q.getMeta.get(k); return r ? JSON.parse(r.v) : fallback; };
@@ -123,6 +135,16 @@ http.createServer(async (req, res) => {
       if (!body || typeof body !== 'object') return send(res, 400, { error: 'bad body' });
       q.setMeta.run('settings', JSON.stringify(body));
       return send(res, 200, { ok: true, rev: bump() });
+    }
+    if (p === '/api/lookup' && req.method === 'GET') { // ?url=https://… → {t, y, d} or 404
+      const u = url.searchParams.get('url') || '';
+      if (!/^https:\/\//i.test(u) || u.length > 500) return send(res, 400, { error: 'https link expected' });
+      try {
+        const r = await lookup(u);
+        return r ? send(res, 200, r) : send(res, 404, { error: 'not found' });
+      } catch (e) {
+        return send(res, 502, { error: 'lookup failed' });
+      }
     }
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
 

@@ -135,10 +135,10 @@ label.tog input{width:22px;height:22px}
     </div>
     <div class="box">
       <h3>Добавить фильм</h3>
-      <p class="muted">Новый фильм попадёт в колоду первым — каждый член семьи увидит его в туре 1.</p>
+      <p class="muted">Можно просто вставить ссылку (Кинопоиск, IMDb, Letterboxd, Википедия) — название, год и описание подставятся сами. Новый фильм попадёт в колоду первым.</p>
       <form id="addForm" class="add" autocomplete="off">
-        <label for="addT">Название *</label>
-        <input id="addT" maxlength="90" required placeholder="Например, Амели">
+        <label for="addT">Название или ссылка</label>
+        <input id="addT" maxlength="300" placeholder="Например, Амели">
         <div class="flex">
           <div style="flex:1;min-width:90px"><label for="addY">Год</label><input id="addY" inputmode="numeric" maxlength="4" pattern="(18|19|20)[0-9]{2}" placeholder="2001"></div>
           <div style="flex:2;min-width:140px"><label for="addG">Жанр</label><input id="addG" maxlength="40" placeholder="Комедия"></div>
@@ -153,7 +153,7 @@ label.tog input{width:22px;height:22px}
     </div>
     <div class="box">
       <h3>Импорт моих фильмов</h3>
-      <p class="muted">Вставьте ссылки (Кинопоиск, IMDb, Letterboxd, что угодно) или строки «Название — ссылка». Можно выбрать .md файлы из Obsidian-ваулта или .txt / .csv.</p>
+      <p class="muted">Вставьте ссылки по одной на строку (Кинопоиск, IMDb, Letterboxd, Википедия, что угодно) — название, год и описание найдутся сами. Или строки «Название — ссылка», или просто названия. Можно выбрать .md файлы из Obsidian-ваулта или .txt / .csv.</p>
       <textarea id="impText" rows="5" placeholder="Дюна — https://www.kinopoisk.ru/film/409424/&#10;https://www.imdb.com/title/tt0133093/&#10;- [[Амели]]"></textarea>
       <div class="flex" style="margin-top:10px">
         <button class="pri" id="impBtn" type="button">Добавить из текста</button>
@@ -511,9 +511,29 @@ function parse(text,file){
   }
   return out;
 }
+// Title, year and description for a link, from the home server (Wikidata / Wikipedia / the page itself)
+async function look(u){
+  if(!home||!safeUrl(u))return null;
+  try{const r=await fetch('api/lookup?url='+encodeURIComponent(u));return r.ok?await r.json():null}catch(e){return null}
+}
+// Fills title, year and description of items that have a link; the title typed by hand stays.
+async function enrich(items,progress){
+  const todo=items.filter(it=>safeUrl((it.u||'').replace(/^http:/i,'https:')));
+  if(!home||!todo.length)return items;
+  let done=0,found=0;
+  const work=async it=>{
+    const r=await look(it.u.replace(/^http:/i,'https:'));
+    if(r){found++;it.t=(it.t||'').trim()||r.t;it.y=it.y||r.y;it.d=it.d||r.d}
+    progress?.(++done,todo.length);
+  };
+  const queue=[...todo];
+  await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{while(queue.length)await work(queue.shift())}));
+  items.found=found;
+  return items;
+}
 function addParsed(items){
   let n=0;
-  const known=new Set([...CAT.map(m=>m.t.toLowerCase()),...S.mine.map(m=>(m.u||m.t).toLowerCase())]);
+  const known=new Set([...CAT.map(m=>m.t.toLowerCase()),...S.mine.flatMap(m=>[m.t.toLowerCase(),...(m.u?[m.u.toLowerCase()]:[])])]);
   for(const it of items){
     let t=(it.t||'').trim(), u=safeUrl((it.u||'').replace(/^http:/i,'https:'));
     let y=it.y||'';
@@ -523,40 +543,77 @@ function addParsed(items){
     const key=(u||t).toLowerCase();
     if(known.has(key)||known.has(t.toLowerCase()))continue;
     known.add(key);
-    const m={id:'u'+hue(key)+Date.now().toString(36).slice(-4)+n,t,y,u,g:u?new URL(u).hostname.replace(/^www\./,''):'Из заметок',a:'',set:'mine',d:''};
+    known.add(t.toLowerCase());
+    const m={id:'u'+hue(key)+Date.now().toString(36).slice(-4)+n,t,y:String(y),u,g:u?new URL(u).hostname.replace(/^www\./,''):'Из заметок',a:'',set:'mine',d:String(it.d||'').slice(0,300)};
     S.mine.push(m);put('movies',m);n++;
   }
   return n;
 }
 /* add one film by hand */
-$('addForm').addEventListener('submit',e=>{
+// A link pasted into the title or link field fills the empty fields.
+let addLook=null; // {u, p}: the lookup in progress or done for the link in the form
+function addFill(){
+  if(/^https?:\/\//i.test($('addT').value.trim())){ // a new link in the title field: a new film, the old fields go
+    $('addU').value=$('addT').value.trim();['addT','addY','addG','addD'].forEach(i=>$(i).value='');
+  }
+  const u=safeUrl($('addU').value.trim().replace(/^http:/i,'https:'));
+  if(!u||!home)return Promise.resolve();
+  if(addLook?.u!==u)addLook={u,p:addFillFrom(u)}; // pasting then tapping «Добавить» asks once and waits for it
+  return addLook.p;
+}
+async function addFillFrom(u){
+  const msg=$('addMsg');
+  msg.textContent='Ищу фильм по ссылке…';
+  const r=await look(u);
+  if(!r){msg.textContent='По ссылке ничего не нашлось — впишите название сами.';return}
+  if(!$('addT').value.trim())$('addT').value=r.t;
+  if(!$('addY').value.trim()&&r.y)$('addY').value=r.y;
+  if(!$('addD').value.trim()&&r.d)$('addD').value=r.d;
+  msg.textContent=`Нашёл: «${r.t}»${r.y?' ('+r.y+')':''}. Проверьте и нажмите «Добавить».`;
+}
+$('addU').addEventListener('change',addFill);
+$('addT').addEventListener('change',()=>{if(/^https?:\/\//i.test($('addT').value.trim()))addFill()});
+$('addForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const msg=$('addMsg');
+  if(!$('addT').value.trim()||/^https?:\/\//i.test($('addT').value.trim()))await addFill();
   const t=$('addT').value.trim().slice(0,90), y=$('addY').value.trim();
   const raw=$('addU').value.trim().replace(/^http:/i,'https:'), u=safeUrl(raw);
-  const msg=$('addMsg');
-  if(!t){$('addT').focus();return}
+  if(!t||/^https?:\/\//i.test(t)){ // the lookup said why when there was a link
+    $('addT').focus();if(!u||!home)msg.textContent='Впишите название или вставьте ссылку.';return}
   if(raw&&!u){msg.textContent='Ссылка должна начинаться с https://';$('addU').focus();return}
   const key=(u||t).toLowerCase();
   const dup=[...CAT,...S.mine].find(m=>m.t.toLowerCase()===t.toLowerCase()||(u&&(m.u||'').toLowerCase()===key));
-  if(dup){msg.innerHTML=`«${esc(dup.t)}» уже есть в колоде.`;return}
+  if(dup){e.target.reset();addLook=null;msg.innerHTML=`«${esc(dup.t)}» уже есть в колоде.`;return}
   const g=$('addG').value.trim().slice(0,40)||(u?new URL(u).hostname.replace(/^www\./,''):'Мой фильм');
   const m={id:'u'+hue(key)+Date.now().toString(36),t,y,u,g,a:'',set:'mine',d:$('addD').value.trim().slice(0,300)};
   S.mine.push(m);put('movies',m);
   if(!S.settings.mine){S.settings.mine=true;put('settings',S.settings)}
-  e.target.reset();
+  e.target.reset();addLook=null;
   msg.innerHTML=`Добавлен «${esc(t)}». <a href="#swipe"><b>Голосовать →</b></a>`;
   render();
 });
-$('impBtn').addEventListener('click',()=>{
-  const n=addParsed(parse($('impText').value));
-  $('impMsg').textContent=n?`Добавлено фильмов: ${n}`:'Новых фильмов не нашлось (дубликаты пропущены).';
-  if(n)$('impText').value='';render();
+const impProgress=(d,n)=>{$('impMsg').textContent=`Ищу фильмы по ссылкам: ${d} из ${n}…`};
+const impBusy=on=>{$('impBtn').disabled=on;$('impFile').disabled=on};
+$('impBtn').addEventListener('click',async()=>{
+  impBusy(true);
+  try{
+    const items=await enrich(parse($('impText').value),impProgress);
+    const n=addParsed(items);
+    $('impMsg').textContent=(n?`Добавлено фильмов: ${n}`:'Новых фильмов не нашлось (дубликаты пропущены).')+
+      (items.found!=null?` По ссылкам узнали: ${items.found}.`:'');
+    if(n)$('impText').value='';render();
+  }finally{impBusy(false)}
 });
 $('impFile').addEventListener('change',async e=>{
-  let items=[];
-  for(const f of e.target.files){const t=await f.text();items.push(...parse(f.name.endsWith('.html')||f.name.endsWith('.htm')?[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('a[href]')].map(a=>`[${a.textContent.trim()||a.href}](${a.href})`).join('\n'):t,f.name))}
-  const n=addParsed(items);
-  $('impMsg').textContent=`Файлов: ${e.target.files.length}, добавлено фильмов: ${n}`;e.target.value='';render();
+  impBusy(true);
+  try{
+    let items=[];
+    for(const f of e.target.files){const t=await f.text();items.push(...parse(f.name.endsWith('.html')||f.name.endsWith('.htm')?[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('a[href]')].map(a=>`[${a.textContent.trim()||a.href}](${a.href})`).join('\n'):t,f.name))}
+    await enrich(items,impProgress);
+    const n=addParsed(items);
+    $('impMsg').textContent=`Файлов: ${e.target.files.length}, добавлено фильмов: ${n}`;e.target.value='';render();
+  }finally{impBusy(false)}
 });
 
 /* Claude fills descriptions for imported films */
